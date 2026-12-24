@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Random Evolution Shogi - #RanEvoShogi (v3464.0)</title>
+    <title>Random Evolution Shogi - #RanEvoShogi (v3467.0)</title>
     <meta name="theme-color" content="#172554">
     <meta name="description" content="Random Evolution Shogi (#RanEvoShogi) — ランダム進化と250種の特殊効果・多言語対応ブラウザ将棋">
     <meta property="og:type" content="website">
@@ -7081,7 +7081,7 @@ boardSummary = board.map(row => row.map(c => c ? `${c.player === 'sente' ? '+' :
 }
 } catch (e) {}
 return {
-version: 'v3464.0',
+version: 'v3467.0',
 timestamp: new Date().toISOString(),
 mode: typeof gameModeType !== 'undefined' ? gameModeType : 'menu',
 isGameActive: Boolean(typeof isGameActive !== 'undefined' && isGameActive),
@@ -10018,24 +10018,30 @@ oppChaosForceRemaining: hasOppChaos ? (oppSynIds.has('syn_chaos_lockdown') ? 4 :
 sideboardUsedThisMatch = false;
 enemyFragileGoldBonusCharge = initOppCharge;
 }
+const _ownPropV3467 = (obj, k) => Boolean(obj && typeof obj === 'object' && typeof k === 'string' && Object.prototype.hasOwnProperty.call(obj, k));
+const _escHtmlV3467 = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const _safeNonNegIntV3467 = (v, fb = 0) => { const n = Number(v); return (v !== null && v !== '' && typeof v !== 'boolean' && Number.isFinite(n) && n >= 0) ? Math.floor(n) : fb; };
+const _fmtOmiNoV3467 = (num) => { const n = Number(num); return String((Number.isFinite(n) && n >= 1) ? Math.floor(n) : 1).padStart(2, '0'); };
 function cycleOpponentSuspectTag(slotKey) {
-if (!opponentHiddenDeckState || !['player', 'K', 'G_L', 'G_R'].includes(slotKey)) return '';
-if (opponentHiddenDeckState.revealed?.[slotKey]) return '';
-if (!opponentHiddenDeckState.suspectTags) {
+if (!opponentHiddenDeckState || typeof opponentHiddenDeckState !== 'object' || !['player', 'K', 'G_L', 'G_R'].includes(slotKey)) return '';
+if (opponentHiddenDeckState.revealed && typeof opponentHiddenDeckState.revealed === 'object' && opponentHiddenDeckState.revealed[slotKey]) return '';
+const tags = (typeof SUSPECT_MEMO_TAGS !== 'undefined' && Array.isArray(SUSPECT_MEMO_TAGS) && SUSPECT_MEMO_TAGS.length > 0) ? SUSPECT_MEMO_TAGS : [''];
+if (!opponentHiddenDeckState.suspectTags || typeof opponentHiddenDeckState.suspectTags !== 'object' || Array.isArray(opponentHiddenDeckState.suspectTags)) {
 opponentHiddenDeckState.suspectTags = { player: '', K: '', G_L: '', G_R: '' };
 }
-const cur = opponentHiddenDeckState.suspectTags[slotKey] || '';
-const idx = Math.max(0, SUSPECT_MEMO_TAGS.indexOf(cur));
-const nextTag = SUSPECT_MEMO_TAGS[(idx + 1) % SUSPECT_MEMO_TAGS.length];
+const cur = typeof opponentHiddenDeckState.suspectTags[slotKey] === 'string' ? opponentHiddenDeckState.suspectTags[slotKey] : '';
+const idx = tags.indexOf(cur);
+const nextTag = String(tags[idx < 0 ? 0 : (idx + 1) % tags.length] ?? '');
 opponentHiddenDeckState.suspectTags[slotKey] = nextTag;
 if (typeof updateRoyalAuraHudBar === 'function') updateRoyalAuraHudBar();
 return nextTag;
 }
 function getOpponentScoutReport() {
 const oppOmi = (typeof getOpponentActiveOmikujiEffect === 'function') ? getOpponentActiveOmikujiEffect() : null;
-const oppOmiLabel = oppOmi
-? `No.${String(oppOmi.num || 1).padStart(2, '0')} ${oppOmi.rank}・${oppOmi.name}`
-: (opponentHiddenDeckState?.omikujiEffectName || '未発動');
+const fallbackName = (typeof opponentHiddenDeckState?.omikujiEffectName === 'string' && opponentHiddenDeckState.omikujiEffectName.trim()) ? opponentHiddenDeckState.omikujiEffectName : '未発動';
+const oppOmiLabel = (oppOmi && typeof oppOmi === 'object')
+? `No.${_fmtOmiNoV3467(oppOmi.num)} ${String(oppOmi.rank || '吉')}・${String(oppOmi.name || 'おみくじ')}`
+: fallbackName;
 return {
 totalCost: 0,
 hasNegative: false,
@@ -10045,27 +10051,38 @@ predictedType: '🔒非公開（おみくじ公開）'
 };
 }
 function buildOpponentDeckUnmaskReportHTML(compactForReplay = false) {
-if (!opponentHiddenDeckState) return '';
+if (!opponentHiddenDeckState || typeof opponentHiddenDeckState !== 'object') return '';
 const myOmiNow = (typeof getActiveOmikujiEffect === 'function') ? getActiveOmikujiEffect() : null;
 const oppOmiNow = (typeof getOpponentActiveOmikujiEffect === 'function') ? getOpponentActiveOmikujiEffect() : null;
-const xRepName = (typeof getColorPieceName === 'function' && matchOmikujiRandomPieceX) ? getColorPieceName(matchOmikujiRandomPieceX) : '(龍/桃＋)';
-const oppXRepName = (typeof getColorPieceName === 'function' && matchOppOmikujiRandomPieceX) ? getColorPieceName(matchOppOmikujiRandomPieceX) : '(龍/桃＋)';
-const myNoStr = myOmiNow ? `No.${String(myOmiNow.num || 1).padStart(2, '0')} ` : '';
-const oppNoStr = oppOmiNow ? `No.${String(oppOmiNow.num || 1).padStart(2, '0')} ` : '';
+const xRepName = (typeof getColorPieceName === 'function' && matchOmikujiRandomPieceX) ? String(getColorPieceName(matchOmikujiRandomPieceX) || '(龍/桃＋)') : '(龍/桃＋)';
+const oppXRepName = (typeof getColorPieceName === 'function' && matchOppOmikujiRandomPieceX) ? String(getColorPieceName(matchOppOmikujiRandomPieceX) || '(龍/桃＋)') : '(龍/桃＋)';
+const myNoStr = (myOmiNow && typeof myOmiNow === 'object') ? `No.${_fmtOmiNoV3467(myOmiNow.num)} ` : '';
+const oppNoStr = (oppOmiNow && typeof oppOmiNow === 'object') ? `No.${_fmtOmiNoV3467(oppOmiNow.num)} ` : '';
 const myXRep = (myOmiNow && (myOmiNow.id === 'hatena_ally_random_boost' || myOmiNow.id === 'hatena_enemy_random_boost')) ? `（対象X=${xRepName}）` : '';
 const oppXRep = (oppOmiNow && (oppOmiNow.id === 'hatena_ally_random_boost' || oppOmiNow.id === 'hatena_enemy_random_boost')) ? `（対象X=${oppXRepName}）` : '';
-const myOmiLabel = myOmiNow ? `${myNoStr}${myOmiNow.rank}・${myOmiNow.name}${myXRep}` : '未発動';
-const oppOmiLabel = oppOmiNow ? `${oppNoStr}${oppOmiNow.rank}・${oppOmiNow.name}${oppXRep}` : (opponentHiddenDeckState.omikujiEffectName || '未発動');
-const myPDef = PIECE_SKINS_DEF[getPlayerAbilityId()] || PIECE_SKINS_DEF.default;
-const myCmdSummary = ['K', 'G_L', 'G_R'].map(sk => (PIECE_ABILITIES_DEF[migrateLegacyPieceAbilityId(sk, getPieceAbilityId(sk))] || PIECE_ABILITIES_DEF.none).shortName).join(' / ');
-const revMap = opponentHiddenDeckState.revealed || {};
-const oppPId = opponentHiddenDeckState.playerAbility || 'default';
-const oppPText = revMap.player && PIECE_SKINS_DEF[oppPId] ? `👤${PIECE_SKINS_DEF[oppPId].shortName}` : '👤❓非公開';
+const myOmiLabel = (myOmiNow && typeof myOmiNow === 'object') ? `${myNoStr}${String(myOmiNow.rank || '吉')}・${String(myOmiNow.name || 'おみくじ')}${myXRep}` : '未発動';
+const oppOmiFallback = (typeof opponentHiddenDeckState.omikujiEffectName === 'string' && opponentHiddenDeckState.omikujiEffectName.trim()) ? opponentHiddenDeckState.omikujiEffectName : '未発動';
+const oppOmiLabel = (oppOmiNow && typeof oppOmiNow === 'object') ? `${oppNoStr}${String(oppOmiNow.rank || '吉')}・${String(oppOmiNow.name || 'おみくじ')}${oppXRep}` : oppOmiFallback;
+const skinsDef = (typeof PIECE_SKINS_DEF === 'object' && PIECE_SKINS_DEF) ? PIECE_SKINS_DEF : {};
+const abDef = (typeof PIECE_ABILITIES_DEF === 'object' && PIECE_ABILITIES_DEF) ? PIECE_ABILITIES_DEF : {};
+const myPId = (typeof getPlayerAbilityId === 'function') ? getPlayerAbilityId() : 'default';
+const myPDef = (_ownPropV3467(skinsDef, myPId) ? skinsDef[myPId] : null) || (_ownPropV3467(skinsDef, 'default') ? skinsDef.default : null) || { shortName: '標準', name: '標準' };
+const myCmdSummary = ['K', 'G_L', 'G_R'].map(sk => {
+const rawId = (typeof getPieceAbilityId === 'function') ? getPieceAbilityId(sk) : 'none';
+const migId = (typeof migrateLegacyPieceAbilityId === 'function') ? migrateLegacyPieceAbilityId(sk, rawId) : rawId;
+const def = (_ownPropV3467(abDef, migId) ? abDef[migId] : null) || (_ownPropV3467(abDef, 'none') ? abDef.none : null);
+return String(def?.shortName || 'なし');
+}).join(' / ');
+const revMap = (opponentHiddenDeckState.revealed && typeof opponentHiddenDeckState.revealed === 'object') ? opponentHiddenDeckState.revealed : {};
+const oppPId = typeof opponentHiddenDeckState.playerAbility === 'string' ? opponentHiddenDeckState.playerAbility : 'default';
+const oppPText = (revMap.player && _ownPropV3467(skinsDef, oppPId)) ? `👤${String(skinsDef[oppPId]?.shortName || skinsDef[oppPId]?.name || '標準')}` : '👤❓非公開';
 const oppSlotsText = ['K', 'G_L', 'G_R'].map(sk => {
 const sLbl = sk === 'K' ? '王' : (sk === 'G_L' ? '左金' : '右金');
 if (!revMap[sk]) return `${sLbl}:❓非公開`;
-const abId = migrateLegacyPieceAbilityId(sk, opponentHiddenDeckState.pieceAbilities?.[sk] || 'none');
-return `${sLbl}:${(PIECE_ABILITIES_DEF[abId] || PIECE_ABILITIES_DEF.none).shortName}`;
+const rawOppAb = (opponentHiddenDeckState.pieceAbilities && typeof opponentHiddenDeckState.pieceAbilities === 'object' && _ownPropV3467(opponentHiddenDeckState.pieceAbilities, sk)) ? opponentHiddenDeckState.pieceAbilities[sk] : 'none';
+const abId = (typeof migrateLegacyPieceAbilityId === 'function') ? migrateLegacyPieceAbilityId(sk, rawOppAb || 'none') : (rawOppAb || 'none');
+const def = (_ownPropV3467(abDef, abId) ? abDef[abId] : null) || (_ownPropV3467(abDef, 'none') ? abDef.none : null);
+return `${sLbl}:${String(def?.shortName || 'なし')}`;
 }).join(' / ');
 return `
                 <div class="flex items-center justify-between gap-1.5 flex-wrap border-b border-[#f71b78]/60 pb-1">
@@ -10075,41 +10092,47 @@ return `
                 <div class="grid grid-cols-1 ${compactForReplay ? 'sm:grid-cols-2' : ''} gap-1 text-[10px]">
                     <div class="p-1.5 rounded-lg bg-[#f5f4f0] border border-[#f71b78]/60 flex items-center justify-between gap-1">
                         <span class="text-[#9d174d] font-bold">⛩️ 自分のおみくじ（公開）:</span>
-                        <span class="text-white font-black">${myOmiLabel}</span>
+                        <span class="text-white font-black">${_escHtmlV3467(myOmiLabel)}</span>
                     </div>
                     <div class="p-1.5 rounded-lg bg-[#f5f4f0] border border-[#f71b78]/60 flex items-center justify-between gap-1">
                         <span class="text-[#9d174d] font-bold">⛩️ 相手のおみくじ（公開）:</span>
-                        <span class="text-white font-black">${oppOmiLabel}</span>
+                        <span class="text-white font-black">${_escHtmlV3467(oppOmiLabel)}</span>
                     </div>
                 </div>
                 <div class="pt-0.5 flex flex-wrap items-center justify-between gap-1 text-[9px] text-[#14181f]">
-                    <div>相手編成（発動判明分）: <strong class="text-rose-200">${oppPText} ｜ 👑・🟡 ${oppSlotsText}</strong>${(() => {
+                    <div>相手編成（発動判明分）: <strong class="text-rose-200">${_escHtmlV3467(oppPText)} ｜ 👑・🟡 ${_escHtmlV3467(oppSlotsText)}</strong>${(() => {
 const oppSide = mySide === 'sente' ? 'gote' : 'sente';
-const oppSt = (typeof matchTokenState === 'object') ? matchTokenState?.[oppSide] : null;
-return oppSt ? ` <span class="text-[#9d174d] font-bold">（相手累計進化:${oppSt.totalEvo || 0}回 ／ 残トークン:${oppSt.tokens || 0}）</span>` : '';
+const oppSt = (typeof matchTokenState === 'object' && matchTokenState) ? matchTokenState[oppSide] : null;
+return (oppSt && typeof oppSt === 'object') ? ` <span class="text-[#9d174d] font-bold">（相手累計進化:${_safeNonNegIntV3467(oppSt.totalEvo, 0)}回 ／ 残トークン:${_safeNonNegIntV3467(oppSt.tokens, 0)}）</span>` : '';
 })()}</div>
-                    <div>自分編成: <strong class="text-[#9d174d]">👤${myPDef.shortName || myPDef.name} ｜ 👑王・🟡金: ${myCmdSummary}</strong>${(() => {
-const mySt = (typeof matchTokenState === 'object') ? matchTokenState?.[mySide] : null;
-const kStage = (typeof getOwnKingRoadmapAuraStage === 'function') ? getOwnKingRoadmapAuraStage({ type: 'K', player: mySide }) : 0;
-return mySt ? ` <span class="text-[#9d174d] font-bold">（👑オーラ段階${kStage} ／ 🟡トークン:${mySt.tokens || 0}）</span>` : '';
+                    <div>自分編成: <strong class="text-[#9d174d]">👤${_escHtmlV3467(myPDef.shortName || myPDef.name || '標準')} ｜ 👑王・🟡金: ${_escHtmlV3467(myCmdSummary)}</strong>${(() => {
+const mySt = (typeof matchTokenState === 'object' && matchTokenState) ? matchTokenState[mySide] : null;
+const kStage = (typeof getOwnKingRoadmapAuraStage === 'function') ? _safeNonNegIntV3467(getOwnKingRoadmapAuraStage({ type: 'K', player: mySide }), 0) : 0;
+return (mySt && typeof mySt === 'object') ? ` <span class="text-[#9d174d] font-bold">（👑オーラ段階${kStage} ／ 🟡トークン:${_safeNonNegIntV3467(mySt.tokens, 0)}）</span>` : '';
 })()}</div>
                 </div>
             `;
 }
 function triggerMatchStartAwakeningCutin() {
 if (gameModeType === 'tutorial' || isReplayMode) return false;
-const activeSyns = detectActiveSynergyCombos(getPlayerAbilityId(), pieceCustomAbilities);
-if (activeSyns.length === 0) return false;
-const primary = activeSyns[0];
+if (typeof detectActiveSynergyCombos !== 'function') return false;
+const pAbId = (typeof getPlayerAbilityId === 'function') ? getPlayerAbilityId() : 'default';
+const activeSyns = detectActiveSynergyCombos(pAbId, pieceCustomAbilities);
+if (!Array.isArray(activeSyns) || activeSyns.length === 0) return false;
+const primary = activeSyns.find(s => s && typeof s === 'object');
+if (!primary) return false;
+const synName = String(primary.name || '覚醒シナジー');
+const synReq = String(primary.reqText || '編成条件');
+const synBonus = String(primary.bonusText || '強化効果');
 if (typeof playSound === 'function') playSound('ability_awaken');
 if (typeof recordGiftActivity === 'function') recordGiftActivity('synergyTriggered', 1);
 if (typeof addLog === 'function') {
-addLog(`✨ 能力覚醒${primary.name}が発動！（${primary.reqText} ➔ ${primary.bonusText}）`);
+addLog(`✨ 能力覚醒${synName}が発動！（${synReq} ➔ ${synBonus}）`);
 }
 if (typeof showAbilityActivationCutin === 'function') {
 showAbilityActivationCutin({
-title: `✨ 能力覚醒${primary.name}発動！`,
-desc: `${primary.reqText} が共鳴！${primary.bonusText}`,
+title: `✨ 能力覚醒${synName}発動！`,
+desc: `${synReq} が共鳴！${synBonus}`,
 icon: primary.icon || '✨',
 piece: null,
 accent: 'amber',
@@ -10119,7 +10142,7 @@ preferPlayerAvatar: true
 return true;
 }
 function revealOpponentHiddenAbility(slotKey, triggerLabel = '') {
-if (!opponentHiddenDeckState || !opponentHiddenDeckState.revealed) return false;
+if (!opponentHiddenDeckState || typeof opponentHiddenDeckState !== 'object' || !opponentHiddenDeckState.revealed || typeof opponentHiddenDeckState.revealed !== 'object') return false;
 if (typeof updateRoyalAuraHudBar === 'function') updateRoyalAuraHudBar();
 return false;
 }
@@ -10144,16 +10167,19 @@ let pendingRerollState = null;
 function isRoyalOrGoldPiece(pieceOrKey) {
 if (!pieceOrKey) return false;
 if (typeof pieceOrKey === 'string') {
-return Boolean(CUSTOM_PIECE_SLOTS_MAP[pieceOrKey] || pieceOrKey === 'K' || pieceOrKey === 'G');
+const slotsMap = (typeof CUSTOM_PIECE_SLOTS_MAP === 'object' && CUSTOM_PIECE_SLOTS_MAP) ? CUSTOM_PIECE_SLOTS_MAP : null;
+return Boolean(_ownPropV3467(slotsMap, pieceOrKey) || pieceOrKey === 'K' || pieceOrKey === 'G');
 }
+if (typeof pieceOrKey !== 'object') return false;
 return pieceOrKey.type === 'K' || pieceOrKey.type === 'G';
 }
 function getPieceSlotKey(pieceOrKey) {
 if (!pieceOrKey) return '';
 if (typeof pieceOrKey === 'string') {
-return CUSTOM_PIECE_SLOTS_MAP[pieceOrKey] ? pieceOrKey : '';
+const slotsMap = (typeof CUSTOM_PIECE_SLOTS_MAP === 'object' && CUSTOM_PIECE_SLOTS_MAP) ? CUSTOM_PIECE_SLOTS_MAP : null;
+return _ownPropV3467(slotsMap, pieceOrKey) ? pieceOrKey : '';
 }
-if (!isRoyalOrGoldPiece(pieceOrKey)) return '';
+if (typeof pieceOrKey !== 'object' || !isRoyalOrGoldPiece(pieceOrKey)) return '';
 if (pieceOrKey.type === 'K') return 'K';
 if (pieceOrKey.slotId === 'G_L' || pieceOrKey.slotId === 'G_R') {
 return pieceOrKey.slotId;
@@ -10162,9 +10188,11 @@ return '';
 }
 function getPieceSlotLabel(pieceOrKey) {
 const slotKey = getPieceSlotKey(pieceOrKey);
-if (typeof CUSTOM_PIECE_SLOTS_MAP === 'object' && CUSTOM_PIECE_SLOTS_MAP && CUSTOM_PIECE_SLOTS_MAP[slotKey]) return CUSTOM_PIECE_SLOTS_MAP[slotKey].label;
-const t = typeof pieceOrKey === 'string' ? pieceOrKey : pieceOrKey?.type;
-return t ? ((typeof getColorPieceName === 'function') ? getColorPieceName(t) : (PIECES[t]?.name || t)) : (slotKey || '駒');
+const slotsMap = (typeof CUSTOM_PIECE_SLOTS_MAP === 'object' && CUSTOM_PIECE_SLOTS_MAP) ? CUSTOM_PIECE_SLOTS_MAP : null;
+if (slotKey && _ownPropV3467(slotsMap, slotKey) && typeof slotsMap[slotKey]?.label === 'string' && slotsMap[slotKey].label) return slotsMap[slotKey].label;
+const t = typeof pieceOrKey === 'string' ? pieceOrKey : (pieceOrKey && typeof pieceOrKey === 'object' ? pieceOrKey.type : '');
+const piecesMap = (typeof PIECES === 'object' && PIECES) ? PIECES : null;
+return (typeof t === 'string' && t) ? ((typeof getColorPieceName === 'function') ? String(getColorPieceName(t) || t) : String((_ownPropV3467(piecesMap, t) ? piecesMap[t]?.name : '') || t)) : (slotKey || '駒');
 }
 function resolveSlotIdForBoardDrop(pieceType, r, c, player, targetBoard = board) {
 if (typeof pieceType !== 'string' || !pieceType) return undefined;
@@ -21880,19 +21908,30 @@ const btn = document.getElementById('btn-replay-auto');
 if (btn) btn.innerText = '▶️ 再生';
 }
 function recordReplayFrame(descText = '') {
+if (!Array.isArray(replayFrames)) replayFrames = [];
 if (replayFrames.length >= 300) return;
-syncSimState(turn === 'sente' ? 1 : -1);
+if (!Array.isArray(board) || board.length !== 9 || !board.every(row => Array.isArray(row) && row.length === 9)) return;
+const safeTurn = turn === 'gote' ? 'gote' : 'sente';
+const safeMoveCount = (typeof moveCount === 'number' && Number.isFinite(moveCount) && moveCount >= 0) ? Math.floor(moveCount) : replayFrames.length;
+const _safeJsonCloneV3466 = (v) => { if (!v || typeof v !== 'object') return null; try { return JSON.parse(JSON.stringify(v)); } catch (_) { return null; } };
+const _safeObjCloneV3466 = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? { ...v } : null;
+const _safeSqListV3466 = (arr) => Array.isArray(arr) ? arr.filter(s => s && typeof s === 'object' && !Array.isArray(s)).map(s => ({ ...s })) : [];
+const _safeOppNumV3466 = (k) => { const n = Number(opponentHiddenDeckState?.[k]); return (Number.isFinite(n) && n > 0) ? Math.floor(n) : 0; };
+syncSimState(safeTurn === 'sente' ? 1 : -1);
 const evScore = evaluateSentePerspective();
 replayFrames.push({
 board: board.map(row => row.map(cloneBoardCellDeep)),
-komadai: { sente: [...komadai.sente], gote: [...komadai.gote] },
-turn,
-moveCount,
-enemyHandSealState: enemyHandSealState ? { ...enemyHandSealState } : null,
-matchTokenState: (typeof matchTokenState === 'object' && matchTokenState) ? JSON.parse(JSON.stringify(matchTokenState)) : null,
+komadai: {
+sente: Array.isArray(komadai?.sente) ? [...komadai.sente] : [],
+gote: Array.isArray(komadai?.gote) ? [...komadai.gote] : []
+},
+turn: safeTurn,
+moveCount: safeMoveCount,
+enemyHandSealState: _safeObjCloneV3466(enemyHandSealState),
+matchTokenState: _safeJsonCloneV3466(matchTokenState),
 lastMoveByPlayer: {
-sente: lastMoveByPlayer.sente ? { ...lastMoveByPlayer.sente } : null,
-gote: lastMoveByPlayer.gote ? { ...lastMoveByPlayer.gote } : null
+sente: _safeObjCloneV3466(lastMoveByPlayer?.sente),
+gote: _safeObjCloneV3466(lastMoveByPlayer?.gote)
 },
 abilitySnap: {
 matchRerollRemaining,
@@ -21906,8 +21945,8 @@ enemyFragileGoldBonusCharge,
 matchOmikujiRevealedSlot,
 matchOmikujiSealedSlot,
 matchTokudaiDragonHorseZero,
-matchEightSecKomadaiSealed: { ...matchEightSecKomadaiSealed },
-matchEightSecSealedType: { ...(matchEightSecSealedType || { sente: null, gote: null }) },
+matchEightSecKomadaiSealed: _safeObjCloneV3466(matchEightSecKomadaiSealed) || { sente: 0, gote: 0 },
+matchEightSecSealedType: _safeObjCloneV3466(matchEightSecSealedType) || { sente: null, gote: null },
 matchOmikujiRandomPieceX,
 matchOppOmikujiRandomPieceX,
 matchLastMoveWasCapture,
@@ -21922,47 +21961,50 @@ matchOppOmikujiGiveCheckGainCount,
 matchOppOmikujiEscapePawnSealUsed,
 matchOppOmikujiCheckEscapeCount,
 matchOppTokudaiDragonHorseZero,
-matchOmikujiSealedSquare: matchOmikujiSealedSquare ? { ...matchOmikujiSealedSquare } : null,
-matchOppOmikujiSealedSquare: matchOppOmikujiSealedSquare ? { ...matchOppOmikujiSealedSquare } : null,
-matchPhoenixSpiritActive: { ...matchPhoenixSpiritActive },
-matchByoyomiMod: (typeof matchByoyomiMod === 'object' && matchByoyomiMod) ? JSON.parse(JSON.stringify(matchByoyomiMod)) : null,
-matchPlayerAbilityEventCounts: (typeof matchPlayerAbilityEventCounts === 'object' && matchPlayerAbilityEventCounts) ? { ...matchPlayerAbilityEventCounts } : null,
+matchOmikujiSealedSquare: _safeObjCloneV3466(matchOmikujiSealedSquare),
+matchOppOmikujiSealedSquare: _safeObjCloneV3466(matchOppOmikujiSealedSquare),
+matchPhoenixSpiritActive: _safeObjCloneV3466(matchPhoenixSpiritActive) || { sente: false, gote: false },
+matchByoyomiMod: _safeJsonCloneV3466(matchByoyomiMod),
+matchPlayerAbilityEventCounts: _safeObjCloneV3466(matchPlayerAbilityEventCounts),
 matchOppEvoBlockRemaining,
-matchHiddenHandState: matchHiddenHandState ? { ...matchHiddenHandState } : null,
-matchPlayerBlessEvoSquares: Array.isArray(matchPlayerBlessEvoSquares) ? matchPlayerBlessEvoSquares.map(s => ({ ...s })) : [],
-matchPlayerCurseEvoSquares: Array.isArray(matchPlayerCurseEvoSquares) ? matchPlayerCurseEvoSquares.map(s => ({ ...s })) : [],
+matchHiddenHandState: _safeObjCloneV3466(matchHiddenHandState),
+matchPlayerBlessEvoSquares: _safeSqListV3466(matchPlayerBlessEvoSquares),
+matchPlayerCurseEvoSquares: _safeSqListV3466(matchPlayerCurseEvoSquares),
 sideboardUsedThisMatch,
-oppRevealed: opponentHiddenDeckState?.revealed ? { ...opponentHiddenDeckState.revealed } : null,
-oppSealedSlot: opponentHiddenDeckState?.sealedSlot || null,
-oppHandSealRemaining: opponentHiddenDeckState ? (Number(opponentHiddenDeckState.oppHandSealRemaining) || 0) : 0,
-oppTimeBoostRemaining: opponentHiddenDeckState ? (Number(opponentHiddenDeckState.oppTimeBoostRemaining) || 0) : 0,
-oppGuardianRemaining: opponentHiddenDeckState ? (Number(opponentHiddenDeckState.oppGuardianRemaining) || 0) : 0,
-oppRerollRemaining: opponentHiddenDeckState ? (Number(opponentHiddenDeckState.oppRerollRemaining) || 0) : 0,
-oppRoyalAuraRemaining: opponentHiddenDeckState ? (Number(opponentHiddenDeckState.oppRoyalAuraRemaining) || 0) : 0,
-oppChaosForceRemaining: opponentHiddenDeckState ? (Number(opponentHiddenDeckState.oppChaosForceRemaining) || 0) : 0
+oppRevealed: _safeObjCloneV3466(opponentHiddenDeckState?.revealed),
+oppSealedSlot: typeof opponentHiddenDeckState?.sealedSlot === 'string' ? opponentHiddenDeckState.sealedSlot : null,
+oppHandSealRemaining: _safeOppNumV3466('oppHandSealRemaining'),
+oppTimeBoostRemaining: _safeOppNumV3466('oppTimeBoostRemaining'),
+oppGuardianRemaining: _safeOppNumV3466('oppGuardianRemaining'),
+oppRerollRemaining: _safeOppNumV3466('oppRerollRemaining'),
+oppRoyalAuraRemaining: _safeOppNumV3466('oppRoyalAuraRemaining'),
+oppChaosForceRemaining: _safeOppNumV3466('oppChaosForceRemaining')
 },
 evalScore: Number.isFinite(evScore) ? evScore : 0,
-desc: descText || (moveCount === 0 ? '開始局面' : `${moveCount}手目`)
+desc: (typeof descText === 'string' && descText) ? descText : (safeMoveCount === 0 ? '開始局面' : `${safeMoveCount}手目`)
 });
 }
 function renderReplayEvalGraph() {
 const svg = document.getElementById('replay-eval-svg');
-if (!svg || replayFrames.length === 0) return;
+if (!svg || !Array.isArray(replayFrames) || replayFrames.length === 0) return;
 const W = 300, H = 60, midY = 30;
 const n = replayFrames.length;
 const xOf = (i) => n <= 1 ? W / 2 : Math.round((i / (n - 1)) * (W - 12) + 6);
 const yOf = (sc) => {
-const clamped = Math.max(-2500, Math.min(2500, sc || 0));
+const num = (typeof sc === 'number' && Number.isFinite(sc)) ? sc : 0;
+const clamped = Math.max(-2500, Math.min(2500, num));
 return Math.round(midY - (clamped / 2500) * 25);
 };
-const pts = replayFrames.map((f, i) => `${xOf(i)},${yOf(f.evalScore)}`).join(' ');
+const pts = replayFrames.map((f, i) => `${xOf(i)},${yOf(f?.evalScore)}`).join(' ');
 const areaPts = `${xOf(0)},${midY} ${pts} ${xOf(n - 1)},${midY}`;
-const curX = xOf(replayCursor);
-const curY = yOf(replayFrames[replayCursor]?.evalScore || 0);
-const evoMarkers = matchEvoHistory.map(ev => {
-const fIdx = replayFrames.findIndex(f => f.moveCount === ev.moveNum);
+const safeCur = Math.max(0, Math.min(n - 1, Number.isFinite(Number(replayCursor)) ? Math.trunc(Number(replayCursor)) : 0));
+const curX = xOf(safeCur);
+const curY = yOf(replayFrames[safeCur]?.evalScore);
+const evoMarkers = (Array.isArray(matchEvoHistory) ? matchEvoHistory : []).map(ev => {
+if (!ev || typeof ev !== 'object' || !Number.isFinite(Number(ev.moveNum))) return '';
+const fIdx = replayFrames.findIndex(f => f && f.moveCount === ev.moveNum);
 if (fIdx < 0) return '';
-const ex = xOf(fIdx), ey = yOf(replayFrames[fIdx]?.evalScore || 0);
+const ex = xOf(fIdx), ey = yOf(replayFrames[fIdx]?.evalScore);
 const col = ev.isSSR ? '#db2777' : '#fce7f3';
 return `<circle cx="${ex}" cy="${ey}" r="2.6" fill="${col}" stroke="#14181f" stroke-width="0.8" />`;
 }).join('');
@@ -21976,12 +22018,12 @@ svg.innerHTML = `
             `;
 }
 function onReplayGraphClick(e) {
-if (!isReplayMode || replayFrames.length <= 1) return;
+if (!isReplayMode || !Array.isArray(replayFrames) || replayFrames.length <= 1 || !e || !Number.isFinite(Number(e.clientX))) return;
 const svg = document.getElementById('replay-eval-svg');
-if (!svg) return;
+if (!svg || typeof svg.getBoundingClientRect !== 'function') return;
 const rect = svg.getBoundingClientRect();
-if (!rect || rect.width <= 0) return;
-const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+if (!rect || !Number.isFinite(rect.width) || rect.width <= 0 || !Number.isFinite(rect.left)) return;
+const ratio = Math.max(0, Math.min(1, (Number(e.clientX) - rect.left) / rect.width));
 const targetIdx = Math.round(ratio * (replayFrames.length - 1));
 stopReplayAutoPlay();
 stepReplayTo(targetIdx);
@@ -21989,19 +22031,22 @@ stepReplayTo(targetIdx);
 function renderReplayTurningPoints() {
 const box = document.getElementById('replay-turning-points');
 if (!box) return;
-if (replayFrames.length <= 2) {
+if (!Array.isArray(replayFrames) || replayFrames.length <= 2) {
 box.classList.add('hidden');
 box.innerHTML = '';
 return;
 }
 const swings = [];
 for (let i = 1; i < replayFrames.length; i++) {
-const prevSc = Number.isFinite(replayFrames[i - 1].evalScore) ? replayFrames[i - 1].evalScore : 0;
-const curSc = Number.isFinite(replayFrames[i].evalScore) ? replayFrames[i].evalScore : 0;
-const diff = curSc - prevSc;
+const prevFr = replayFrames[i - 1], curFr = replayFrames[i];
+if (!prevFr || !curFr) continue;
+const prevSc = (typeof prevFr.evalScore === 'number' && Number.isFinite(prevFr.evalScore)) ? prevFr.evalScore : 0;
+const curSc = (typeof curFr.evalScore === 'number' && Number.isFinite(curFr.evalScore)) ? curFr.evalScore : 0;
+const diff = Math.round(curSc - prevSc);
 const absDiff = Math.abs(diff);
 if (absDiff >= 180) {
-swings.push({ idx: i, moveCount: replayFrames[i].moveCount, diff, absDiff });
+const mc = (typeof curFr.moveCount === 'number' && Number.isFinite(curFr.moveCount) && curFr.moveCount >= 0) ? Math.floor(curFr.moveCount) : i;
+swings.push({ idx: i, moveCount: mc, diff, absDiff });
 }
 }
 swings.sort((a, b) => b.absDiff - a.absDiff);
@@ -22025,12 +22070,12 @@ applyGameLanguageToRoot(box, currentGameLang, false);
 box.classList.remove('hidden');
 }
 function openMatchReplayWithDiagnosis() {
-if (replayFrames.length <= 1) return;
+if (!Array.isArray(replayFrames) || replayFrames.length <= 1) return;
 openMatchReplay();
 runFullMatchDiagnosis();
 }
 function openMatchReplay() {
-if (replayFrames.length === 0) return;
+if (!Array.isArray(replayFrames) || replayFrames.length === 0) return;
 replayAutoStrongestAi = false;
 const autoBtn = document.getElementById('btn-replay-auto-strongest');
 if (autoBtn) {
@@ -22057,7 +22102,9 @@ document.getElementById('btn-resign')?.classList.add('hidden');
 stepReplayTo(0);
 }
 function stepReplayTo(idx) {
-if (replayFrames.length === 0) return;
+if (!Array.isArray(replayFrames) || replayFrames.length === 0) return;
+const _hasOwn = Object.prototype.hasOwnProperty;
+const _clampNonNegInt = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
 replayCursor = (typeof clampReplayMoveIndex === 'function') ? clampReplayMoveIndex(idx, replayFrames.length - 1) : Math.max(0, Math.min(replayFrames.length - 1, Number.isFinite(Number(idx)) ? Math.trunc(Number(idx)) : 0));
 const fr = replayFrames[replayCursor];
 if (!fr || !Array.isArray(fr.board) || fr.board.length !== 9 || !fr.board.every(row => Array.isArray(row) && row.length === 9)) return;
@@ -22067,7 +22114,7 @@ for (let c = 0; c < 9; c++) {
 const bp = board[r][c];
 if (!bp) continue;
 if (isRoyalOrGoldPiece(bp)) {
-if (!bp.slotId || !CUSTOM_PIECE_SLOTS_MAP[bp.slotId]) {
+if (typeof bp.slotId !== 'string' || !_hasOwn.call(CUSTOM_PIECE_SLOTS_MAP, bp.slotId)) {
 bp.slotId = resolveSlotIdForBoardDrop(bp.type, r, c, bp.player, board);
 }
 } else {
@@ -22077,12 +22124,12 @@ delete bp.slotId;
 }
 activeCommanderFocusKey = null; activeCommanderRangeSet = null;
 komadai = {
-sente: Array.isArray(fr.komadai?.sente) ? fr.komadai.sente.filter(k => typeof k === 'string' && PIECES[k] && k !== 'K') : [],
-gote: Array.isArray(fr.komadai?.gote) ? fr.komadai.gote.filter(k => typeof k === 'string' && PIECES[k] && k !== 'K') : []
+sente: Array.isArray(fr.komadai?.sente) ? fr.komadai.sente.filter(k => typeof k === 'string' && _hasOwn.call(PIECES, k) && k !== 'K') : [],
+gote: Array.isArray(fr.komadai?.gote) ? fr.komadai.gote.filter(k => typeof k === 'string' && _hasOwn.call(PIECES, k) && k !== 'K') : []
 };
 if (typeof syncExpectedTotalPiecesFromBoard === 'function') syncExpectedTotalPiecesFromBoard();
-turn = fr.turn;
-moveCount = fr.moveCount;
+turn = fr.turn === 'gote' ? 'gote' : 'sente';
+moveCount = _clampNonNegInt(fr.moveCount ?? replayCursor);
 enemyHandSealState = fr.enemyHandSealState ? { ...fr.enemyHandSealState } : null;
 if (fr.matchTokenState && typeof fr.matchTokenState === 'object') {
 matchTokenState = {
@@ -22108,23 +22155,23 @@ matchEightSecKomadaiSealed = (fr.abilitySnap.matchEightSecKomadaiSealed && typeo
 matchEightSecSealedType = (fr.abilitySnap.matchEightSecSealedType && typeof fr.abilitySnap.matchEightSecSealedType === 'object')
 ? { sente: fr.abilitySnap.matchEightSecSealedType.sente || null, gote: fr.abilitySnap.matchEightSecSealedType.gote || null }
 : { sente: null, gote: null };
-if (typeof fr.abilitySnap.matchOmikujiRandomPieceX === 'string' && PIECES[fr.abilitySnap.matchOmikujiRandomPieceX]) {
+if (typeof fr.abilitySnap.matchOmikujiRandomPieceX === 'string' && _hasOwn.call(PIECES, fr.abilitySnap.matchOmikujiRandomPieceX)) {
 matchOmikujiRandomPieceX = fr.abilitySnap.matchOmikujiRandomPieceX;
 }
-if (typeof fr.abilitySnap.matchOppOmikujiRandomPieceX === 'string' && PIECES[fr.abilitySnap.matchOppOmikujiRandomPieceX]) {
+if (typeof fr.abilitySnap.matchOppOmikujiRandomPieceX === 'string' && _hasOwn.call(PIECES, fr.abilitySnap.matchOppOmikujiRandomPieceX)) {
 matchOppOmikujiRandomPieceX = fr.abilitySnap.matchOppOmikujiRandomPieceX;
 }
 matchLastMoveWasCapture = Boolean(fr.abilitySnap.matchLastMoveWasCapture);
-matchOmikujiCheckEscapeCount = Number(fr.abilitySnap.matchOmikujiCheckEscapeCount) || 0;
-matchOmikujiDeclineEvoCount = Number(fr.abilitySnap.matchOmikujiDeclineEvoCount) || 0;
-matchOppOmikujiDeclineEvoCount = Number(fr.abilitySnap.matchOppOmikujiDeclineEvoCount) || 0;
-matchOmikujiFastMoveGainCount = Number(fr.abilitySnap.matchOmikujiFastMoveGainCount) || 0;
-matchOmikujiGiveCheckGainCount = Number(fr.abilitySnap.matchOmikujiGiveCheckGainCount) || 0;
+matchOmikujiCheckEscapeCount = _clampNonNegInt(fr.abilitySnap.matchOmikujiCheckEscapeCount);
+matchOmikujiDeclineEvoCount = _clampNonNegInt(fr.abilitySnap.matchOmikujiDeclineEvoCount);
+matchOppOmikujiDeclineEvoCount = _clampNonNegInt(fr.abilitySnap.matchOppOmikujiDeclineEvoCount);
+matchOmikujiFastMoveGainCount = _clampNonNegInt(fr.abilitySnap.matchOmikujiFastMoveGainCount);
+matchOmikujiGiveCheckGainCount = _clampNonNegInt(fr.abilitySnap.matchOmikujiGiveCheckGainCount);
 matchOmikujiEscapePawnSealUsed = Boolean(fr.abilitySnap.matchOmikujiEscapePawnSealUsed);
-matchOppOmikujiFastMoveGainCount = Number(fr.abilitySnap.matchOppOmikujiFastMoveGainCount) || 0;
-matchOppOmikujiGiveCheckGainCount = Number(fr.abilitySnap.matchOppOmikujiGiveCheckGainCount) || 0;
+matchOppOmikujiFastMoveGainCount = _clampNonNegInt(fr.abilitySnap.matchOppOmikujiFastMoveGainCount);
+matchOppOmikujiGiveCheckGainCount = _clampNonNegInt(fr.abilitySnap.matchOppOmikujiGiveCheckGainCount);
 matchOppOmikujiEscapePawnSealUsed = Boolean(fr.abilitySnap.matchOppOmikujiEscapePawnSealUsed);
-matchOppOmikujiCheckEscapeCount = Number(fr.abilitySnap.matchOppOmikujiCheckEscapeCount) || 0;
+matchOppOmikujiCheckEscapeCount = _clampNonNegInt(fr.abilitySnap.matchOppOmikujiCheckEscapeCount);
 matchOppTokudaiDragonHorseZero = Boolean(fr.abilitySnap.matchOppTokudaiDragonHorseZero);
 matchOmikujiSealedSquare = (fr.abilitySnap.matchOmikujiSealedSquare && typeof fr.abilitySnap.matchOmikujiSealedSquare === 'object')
 ? { ...fr.abilitySnap.matchOmikujiSealedSquare }
@@ -22136,15 +22183,15 @@ matchPhoenixSpiritActive = (fr.abilitySnap.matchPhoenixSpiritActive && typeof fr
 ? { sente: Boolean(fr.abilitySnap.matchPhoenixSpiritActive.sente), gote: Boolean(fr.abilitySnap.matchPhoenixSpiritActive.gote) }
 : { sente: false, gote: false };
 if (fr.abilitySnap.matchByoyomiMod && typeof fr.abilitySnap.matchByoyomiMod === 'object') {
-matchByoyomiMod = JSON.parse(JSON.stringify(fr.abilitySnap.matchByoyomiMod));
+try { matchByoyomiMod = JSON.parse(JSON.stringify(fr.abilitySnap.matchByoyomiMod)); } catch (_) {}
 }
 if (fr.abilitySnap.matchPlayerAbilityEventCounts && typeof fr.abilitySnap.matchPlayerAbilityEventCounts === 'object') {
 matchPlayerAbilityEventCounts = { ...fr.abilitySnap.matchPlayerAbilityEventCounts };
 }
-if (typeof fr.abilitySnap.matchOppEvoBlockRemaining === 'number') matchOppEvoBlockRemaining = fr.abilitySnap.matchOppEvoBlockRemaining;
+if (Number.isFinite(fr.abilitySnap.matchOppEvoBlockRemaining)) matchOppEvoBlockRemaining = Math.max(0, Math.floor(fr.abilitySnap.matchOppEvoBlockRemaining));
 matchHiddenHandState = (fr.abilitySnap.matchHiddenHandState && typeof fr.abilitySnap.matchHiddenHandState === 'object') ? { ...fr.abilitySnap.matchHiddenHandState } : null;
-matchPlayerBlessEvoSquares = Array.isArray(fr.abilitySnap.matchPlayerBlessEvoSquares) ? fr.abilitySnap.matchPlayerBlessEvoSquares.map(s => ({ ...s })) : [];
-matchPlayerCurseEvoSquares = Array.isArray(fr.abilitySnap.matchPlayerCurseEvoSquares) ? fr.abilitySnap.matchPlayerCurseEvoSquares.map(s => ({ ...s })) : [];
+matchPlayerBlessEvoSquares = Array.isArray(fr.abilitySnap.matchPlayerBlessEvoSquares) ? fr.abilitySnap.matchPlayerBlessEvoSquares.filter(s => s && typeof s === 'object').map(s => ({ ...s })) : [];
+matchPlayerCurseEvoSquares = Array.isArray(fr.abilitySnap.matchPlayerCurseEvoSquares) ? fr.abilitySnap.matchPlayerCurseEvoSquares.filter(s => s && typeof s === 'object').map(s => ({ ...s })) : [];
 sideboardUsedThisMatch = fr.abilitySnap.sideboardUsedThisMatch;
 if (opponentHiddenDeckState) {
 if (fr.abilitySnap.oppRevealed) opponentHiddenDeckState.revealed = { ...fr.abilitySnap.oppRevealed };
@@ -22158,8 +22205,8 @@ opponentHiddenDeckState.oppChaosForceRemaining = fr.abilitySnap.oppChaosForceRem
 }
 }
 lastMoveByPlayer = {
-sente: fr.lastMoveByPlayer?.sente ? { ...fr.lastMoveByPlayer.sente } : null,
-gote: fr.lastMoveByPlayer?.gote ? { ...fr.lastMoveByPlayer.gote } : null
+sente: (typeof sanitizeLastMove === 'function') ? sanitizeLastMove(fr.lastMoveByPlayer?.sente) : (fr.lastMoveByPlayer?.sente && typeof fr.lastMoveByPlayer.sente === 'object' ? { ...fr.lastMoveByPlayer.sente } : null),
+gote: (typeof sanitizeLastMove === 'function') ? sanitizeLastMove(fr.lastMoveByPlayer?.gote) : (fr.lastMoveByPlayer?.gote && typeof fr.lastMoveByPlayer.gote === 'object' ? { ...fr.lastMoveByPlayer.gote } : null)
 };
 selectedPiece = null;
 validMoves = [];
@@ -22208,7 +22255,8 @@ const REPLAY_SPEED_STEPS = [
 { label: '🐢 0.5x', ms: 1400 }
 ];
 function cycleReplayAutoPlaySpeed() {
-replayAutoPlaySpeedIdx = (replayAutoPlaySpeedIdx + 1) % REPLAY_SPEED_STEPS.length;
+const safeCurIdx = (Number.isInteger(replayAutoPlaySpeedIdx) && replayAutoPlaySpeedIdx >= 0) ? replayAutoPlaySpeedIdx : 0;
+replayAutoPlaySpeedIdx = (safeCurIdx + 1) % REPLAY_SPEED_STEPS.length;
 const cur = REPLAY_SPEED_STEPS[replayAutoPlaySpeedIdx];
 const spdBtn = document.getElementById('btn-replay-speed');
 if (spdBtn) spdBtn.innerText = cur.label;
@@ -22223,18 +22271,15 @@ if (replayTimerId !== null) {
 stopReplayAutoPlay();
 return;
 }
+if (!isReplayMode || !Array.isArray(replayFrames) || replayFrames.length <= 1) return;
 if (replayCursor >= replayFrames.length - 1) {
 stepReplayTo(0);
 }
 const btn = document.getElementById('btn-replay-auto');
 if (btn) btn.innerText = '⏸️ 停止';
 const stepMs = REPLAY_SPEED_STEPS[replayAutoPlaySpeedIdx]?.ms || 700;
-if (replayTimerId !== null) {
-clearInterval(replayTimerId);
-replayTimerId = null;
-}
 replayTimerId = setInterval(() => {
-if (!isReplayMode || replayCursor >= replayFrames.length - 1) {
+if (!isReplayMode || !Array.isArray(replayFrames) || replayCursor >= replayFrames.length - 1) {
 stopReplayAutoPlay();
 return;
 }
@@ -22242,16 +22287,19 @@ stepReplayTo(replayCursor + 1);
 }, stepMs);
 }
 function formatSimMoveText(m, side) {
+if (typeof m !== 'number' || !Number.isInteger(m) || m <= 0) return '';
 const from = m & 0x7F, to = (m >> 7) & 0x7F, pid = (m >> 14) & 0xF, prom = (m >> 22) & 1;
+if (to < 0 || to >= 81 || from < 0 || from > 81) return '';
 const toR = (to / 9) | 0, toC = to - toR * 9;
-const pKey = ID_TO_KEY[pid] || 'P';
+const pKey = Object.prototype.hasOwnProperty.call(ID_TO_KEY, pid) ? ID_TO_KEY[pid] : 'P';
 const pName = pKey ? ((typeof getColorPieceName === 'function') ? getColorPieceName(pKey) : (PIECES[pKey]?.name || pKey)) : '';
-const sideMark = side === 1 ? '▲' : '▽';
+const normSide = (side === 1 || side === 'sente') ? 1 : -1;
+const sideMark = normSide === 1 ? '▲' : '▽';
 if (from === 81) {
 return `${sideMark}${formatPos(toR, toC)}${pName}打`;
 }
 const fromR = (from / 9) | 0, fromC = from - fromR * 9;
-const inEnemy = (side === 1 && (fromR <= 2 || toR <= 2)) || (side === -1 && (fromR >= 6 || toR >= 6));
+const inEnemy = (normSide === 1 && (fromR <= 2 || toR <= 2)) || (normSide === -1 && (fromR >= 6 || toR >= 6));
 const canProm = Boolean(PIECES[pKey]?.canPromote && inEnemy);
 const promTag = prom ? '成(ガチャ)' : (canProm ? '不成' : '');
 return `${sideMark}${formatPos(toR, toC)}${pName}${promTag}(${formatPos(fromR, fromC)})`;
@@ -22279,25 +22327,27 @@ analyzeReplayPosition(true);
 return replayAutoStrongestAi;
 }
 function getActualNextMoveAtReplayCursor() {
-if (!Array.isArray(replayFrames) || replayCursor < 0 || replayCursor >= replayFrames.length - 1) return null;
+if (!Array.isArray(replayFrames) || !Number.isInteger(replayCursor) || replayCursor < 0 || replayCursor >= replayFrames.length - 1) return null;
 const extracted = extractKifuMovesFromReplayFrames([replayFrames[replayCursor], replayFrames[replayCursor + 1]]);
 return extracted[0] || null;
 }
 function doesPackedMoveMatchKifuMove(packedMove, kifuMv) {
-if (!packedMove || !kifuMv) return false;
+if (typeof packedMove !== 'number' || !Number.isInteger(packedMove) || packedMove <= 0 || !kifuMv || typeof kifuMv !== 'object') return false;
 const from = packedMove & 0x7F;
 const to = (packedMove >> 7) & 0x7F;
+if (to < 0 || to >= 81 || from < 0 || from > 81) return false;
 const pid = (packedMove >> 14) & 0xF;
 const prom = ((packedMove >> 22) & 1) === 1;
 const toR = (to / 9) | 0, toC = to - toR * 9;
 if (kifuMv.isDrop) {
-return from === 81 && toR === kifuMv.toR && toC === kifuMv.toC && ID_TO_KEY[pid] === kifuMv.dropKey;
+const pKey = Object.prototype.hasOwnProperty.call(ID_TO_KEY, pid) ? ID_TO_KEY[pid] : null;
+return from === 81 && toR === kifuMv.toR && toC === kifuMv.toC && pKey !== null && pKey === kifuMv.dropKey;
 }
 const fromR = (from / 9) | 0, fromC = from - fromR * 9;
 return from !== 81 && fromR === kifuMv.fromR && fromC === kifuMv.fromC && toR === kifuMv.toR && toC === kifuMv.toC && prom === Boolean(kifuMv.isPromote);
 }
 function analyzeReplayPosition(skipAccessCheck = false) {
-if (!isReplayMode || replayFrames.length === 0) return;
+if (!isReplayMode || !Array.isArray(replayFrames) || replayFrames.length === 0) return;
 if (!skipAccessCheck && typeof ensureStrongestAiReviewAccess === 'function') {
 const ok = ensureStrongestAiReviewAccess(() => analyzeReplayPosition(true));
 if (!ok) return;
@@ -22306,7 +22356,8 @@ if (typeof updateStrongestAiPassBadgeUI === 'function') updateStrongestAiPassBad
 const box = document.getElementById('replay-ai-analysis-box');
 if (!box) return;
 const fr = replayFrames[replayCursor];
-const side = fr.turn === 'sente' ? 1 : -1;
+if (!fr || typeof fr !== 'object') return;
+const side = fr.turn === 'gote' ? -1 : 1;
 syncSimState(side);
 const rawBuf = MOVE_STACK[0], pseudoCount = generatePseudoMovesInto(rawBuf, side, true, false);
 let rootCount = 0;
@@ -22914,7 +22965,7 @@ ctx.fillRect(0, 0, W, H);
 ctx.fillStyle = '#f71b78';
 ctx.font = 'bold 24px sans-serif';
 ctx.textAlign = 'center';
-const _cTitle = 'ランダム進化将棋 v3464.0 — 名場面カード'; ctx.fillText((typeof translateUiString === 'function' && typeof currentGameLang !== 'undefined' && currentGameLang !== 'ja') ? translateUiString(_cTitle, currentGameLang) : _cTitle, W / 2, 38);
+const _cTitle = 'ランダム進化将棋 v3467.0 — 名場面カード'; ctx.fillText((typeof translateUiString === 'function' && typeof currentGameLang !== 'undefined' && currentGameLang !== 'ja') ? translateUiString(_cTitle, currentGameLang) : _cTitle, W / 2, 38);
 ctx.fillStyle = '#d6d3d1';
 ctx.font = 'bold 13px sans-serif';
 const tokShareSt = (typeof matchTokenState === 'object' && matchTokenState) ? matchTokenState?.[mySide] : null;
@@ -24044,7 +24095,7 @@ const season = getCurrentSeasonInfo();
 const tokNow = matchTokenState?.[mySide];
 const kStgSns = (typeof getOwnKingRoadmapAuraStage === 'function') ? getOwnKingRoadmapAuraStage({ type: 'K', player: mySide }) : 0;
 const tokLine = _isPlainObjV3420(tokNow) ? `（👑累計進化:${_safeNonNegIntV3420(tokNow.totalEvo, 0, 0)}回[オーラ段階${_safeNonNegIntV3420(kStgSns, 0, 0)}]・🟡トークン:${_safeNonNegIntV3420(tokNow.tokens, 0, 0)}）` : '';
-const txt = `【Random Evolution Shogi v3464.0 ${season.label}】\n${String(hl.badge || '')}\n${String(hl.headline || '')}（${String(hl.subText || '')}）${tokLine}\n構築: ${getEquippedDeckHumanSummary()}\n使用デッキコード: ${encodeDeckCode()}\n#RanEvoShogi #RandomEvolutionShogi #ランダム進化将棋`;
+const txt = `【Random Evolution Shogi v3467.0 ${season.label}】\n${String(hl.badge || '')}\n${String(hl.headline || '')}（${String(hl.subText || '')}）${tokLine}\n構築: ${getEquippedDeckHumanSummary()}\n使用デッキコード: ${encodeDeckCode()}\n#RanEvoShogi #RandomEvolutionShogi #ランダム進化将棋`;
 const onDone = () => {
 if (typeof showNoticeDialog === 'function') {
 showNoticeDialog('🐦 SNS投稿テキストをコピーしました！', txt, '🎬');
@@ -26543,7 +26594,7 @@ const safeSsrCnt = Number.isFinite(Number(matchSsrCount)) ? Math.max(0, Math.flo
 const safeTotalEvo = Number.isFinite(Number(matchTokenState?.[mySide]?.totalEvo)) ? Math.max(0, Math.floor(Number(matchTokenState[mySide].totalEvo))) : safeGachaCnt;
 const safeTokens = Number.isFinite(Number(matchTokenState?.[mySide]?.tokens)) ? Math.max(0, Math.floor(Number(matchTokenState[mySide].tokens))) : 0;
 const header = [
-`【ランダム進化将棋 v3464.0 対局棋譜】`,
+`【ランダム進化将棋 v3467.0 対局棋譜】`,
 `モード: ${currentGameMode || '対局'} ｜ 総手数: ${safeMoveCount}手`,
 buildLine,
 omiLine,
@@ -58266,7 +58317,7 @@ try { localStorage.setItem(GAME_LANG_STORAGE_KEY, normalized); } catch (_) {}
 try {
 if (typeof document !== 'undefined' && document.documentElement) {
 document.documentElement.lang = normalized;
-document.title = 'Random Evolution Shogi - #RanEvoShogi (v3464.0)';
+document.title = 'Random Evolution Shogi - #RanEvoShogi (v3467.0)';
 if (typeof renderGameLogs === 'function') renderGameLogs();
 }
 } catch (_) {}
@@ -63075,7 +63126,7 @@ const bodyStr = JSON.stringify(data);
 return {
 app: 'RanEvoShogi',
 schema: 1,
-version: 'v3464.0',
+version: 'v3467.0',
 exportedAt: new Date().toISOString(),
 keyCount: Object.keys(data).length,
 checksum: _fnv1aHex(bodyStr),
