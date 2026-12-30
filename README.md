@@ -9,7 +9,7 @@
 
 ## 遊び方・起動方法
 - ローカルで `index.html`（または `random_evolution_shogi_ranevoshogi_v3467_0.html`）をブラウザでそのまま開くだけで動作します。
-- GitHub Pages を `main` ブランチのルートで有効化すると、そのままWeb公開できます。
+- [ブラウザで遊ぶ](https://yyamashita95424-tech.github.io/RandomEvolutionShogi/) — GitHub Pages が `main` ブランチのルートから自動公開します。
 
 ## ファイル構成
 - `index.html` — 現行最新ビルド（`v3467.0` と同一内容・GitHub Pages エントリポイント）
