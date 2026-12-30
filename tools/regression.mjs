@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import { testFeatures } from './features.mjs';
 import { testRules } from './rules.mjs';
 import assert from 'node:assert/strict';
@@ -67,6 +68,24 @@ try {
     await page.click('#btn-start-guest');
     await page.waitForSelector('#btn-mag-hero-cpu');
     return page;
+  }
+  // Only the exact pre-fix v3626 bundle has a known stale highlight.
+  const bundle = html.match(/id="ranevo-core-bundle-gz">([^<]+)/)[1];
+  if (createHash('sha256').update(bundle).digest('hex') !== '692bf9f1b5492c90fb7738b2ab1cf662f9e2afc13c2d8e5955d2b8abdaf9efa4') {
+    const page = await guest('Esc');
+    await page.click('#btn-mag-hero-cpu');
+    await page.selectOption('#practice-side-select','sente');
+    await page.click('[onclick="startNewGame()"]');
+    await ready(page,0);
+    const square = page.locator('#board [data-r="6"][data-c="2"]');
+    const initial = await square.getAttribute('class');
+    await square.click();
+    assert.notEqual(await square.getAttribute('class'),initial);
+    await page.keyboard.press('Escape');
+    assert.equal(await square.getAttribute('class'),initial);
+    assert(await page.evaluate(()=>!selectedPiece && !validMoves.length));
+    console.log('Esc redraw OK');
+    await page.close();
   }
   await testFeatures(guest, move, ready);
   const cpu = await guest('CPU');

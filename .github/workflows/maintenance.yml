@@ -1,0 +1,34 @@
+name: Guarded maintenance
+on:
+  workflow_run:
+    workflows: [Shogi]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: guarded-maintenance-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'gemini/fix-') &&
+      vars.SHOGI_AUTO_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      pages: read
+    steps:
+      # Only main provides executable code. Never restore caches or artifacts from the PR.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node tools/maintenance.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
