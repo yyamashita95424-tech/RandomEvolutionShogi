@@ -3,12 +3,12 @@
 敵陣3段で成ると王以外の全9駒種（歩・香・桂・銀・金・角・飛・馬・竜）からランダムに進化する、単一HTML完結型のブラウザ将棋ゲームです。
 
 ## 現行バージョン
-- **Latest**: `v3626.0` (`index.html` / `random_evolution_shogi_ranevoshogi_v3626_0.html`)
+- 最新版は [公開ページ](https://yyamashita95424-tech.github.io/RandomEvolutionShogi/) のタイトルとスタート画面に表示されます。
   - v3625.0 から HTML 内のゲーム本体と翻訳辞書は gzip 圧縮されています。起動時に展開するため、DecompressionStream 対応のブラウザを使用してください。
 - **依存ライブラリ**: Tailwind CSS (CDN) / PeerJS 1.5.4 (CDN) / Google Fonts
 
 ## 遊び方・起動方法
-- ローカルで `index.html`（または `random_evolution_shogi_ranevoshogi_v3626_0.html`）をブラウザでそのまま開くだけで動作します。
+- ローカルで `index.html`（または `random_evolution_shogi_ranevoshogi_v番号_連番.html`）をブラウザでそのまま開くだけで動作します。
 - [ブラウザで遊ぶ](https://yyamashita95424-tech.github.io/RandomEvolutionShogi/) — GitHub Pages が `main` ブランチのルートから自動公開します。
 
 ### スタート画面で表示を選ぶ
@@ -26,8 +26,8 @@
 - 通報・バグ報告の記録はこの端末にだけ保存されます。内容のコピーとファイル保存も使えます。
 
 ## ファイル構成
-- `index.html` — 現行最新ビルド（`v3626.0` と同一内容・GitHub Pages エントリポイント）
-- `random_evolution_shogi_ranevoshogi_v3626_0.html` — 現行最新ビルド（バージョン明記版）
+- `index.html` — 現行最新ビルド（GitHub Pages エントリポイント）
+- `random_evolution_shogi_ranevoshogi_v番号_連番.html` — バージョン別の保存版
 - `RanEvoShogi_Complete_List_v3412.md` — 機能・仕様一覧スナップショット（v3412時点）
 - `random_evolution_shogi_v1_stable.docx` — v1 安定版の初期仕様・UI文言リファレンス
 - `.gitignore` — バックアップ・一時ファイル除外設定
@@ -37,7 +37,13 @@
 - UI修正時は対象要素のみにスコープを限定した最小差分（minimal-diff）で行い、無関係な画面やグローバルCSSへの波及を避けます。
 - 変更後は `node --check` による全インラインJS構文検証および回帰・カオスファズテストを実施します。
 
-公開版の本体は HTML の ranevo-core-bundle-gz 内にあります。Base64 をデコードして gzip を展開し、各スクリプトの境界コメントを維持して編集します。再圧縮後は、版別 HTML と index.html の一致と展開した差分を確認してください。
+公開版の本体は HTML の ranevo-core-bundle-gz 内にあります。Base64 をデコードして gzip を展開し、各スクリプトの境界コメントを維持して編集します。再圧縮後は展開した差分を確認してください。
+
+### ゲームの更新ごとに版番号を付ける
+
+最新の origin/main を基準に index.html を修正し、テスト前に `node tools/release.mjs` を実行します。例として v3626.9 の次は v3626.10 です。タブ、画面、棋譜、共有カード、バックアップなどの版番号を更新し、同一内容の保存版を新規作成します。index.html と新しい保存版を一緒にコミットします。以前の版は保持します。
+
+同じ修正の再実行、再公開、ゲームに変更のない更新では番号は増えません。PR の検査では基準の main と比較し、ゲームの変更時は次の連番と保存版の一致を必須にします。
 
 ## 自動テストと公開
 
@@ -79,7 +85,7 @@ Codex の定期点検は行いません。
 ### Gemini のバグ修正を GitHub Actions で自動公開
 
 - Guarded maintenance は、同じリポジトリの所有者が作成した gemini/fix-YYYYMMDD-HHMM の PR を検査します。ブランチ名だけでは作業者を証明できません。main 宛ての PR が1件で、最新 main から1コミット、レビューやコメントなし、必須テスト成功、本番 HTML が変更前と一致することが条件です。
-- ゲームの不具合修正は機能別に制限しません。画面、対局、CPU、通信、保存、復習などの修正が対象です。現行の index.html と版番号付き HTML の2ファイルだけを同じ内容に更新します。版番号は維持し、各ファイルは8 MiB未満とします。テスト、依存関係、指示書、公開設定などの変更は手動確認が必要です。
+- ゲームの不具合修正は機能別に制限しません。画面、対局、CPU、通信、保存、復習などの修正が対象です。index.html と新しい版番号付き HTML の2ファイルだけを同じ内容に更新します。各ファイルは8 MiB未満とします。テスト、依存関係、指示書、公開設定などの変更は手動確認が必要です。
 - shogi-regression で自動統合の条件、構文、ブラウザ操作、対局などを検査します。検査が通ると条件を満たす PR が人の確認なしで公開されます。HTML 内の変更が本当にバグ修正かどうかは機械判定しません。仕様変更や新機能は Gemini の自動修正ブランチに含めないでください。保留中の Gemini PR があると、次の自動修正も止まります。
 - Pages の公開元は GitHub Actions です。Publish and verify Pages は main の更新時、または自動統合後の明示的な起動で公開します。公開 HTML をバイト単位で照合し、固定した依存ライブラリで起動とゲスト入室を検査します。
 - 公開成功後に検査が繰り返し失敗し、直前の公開版が親コミットと一致し main が進んでいなければ、親のファイルを再公開して検査します。履歴は戻しません。公開処理自体の失敗や中断は管理者が確認してください。本番と main が不一致の間は自動統合を停止します。復旧後は原因を直し、本番と一致する版を main に戻すか、修正版を確認してから公開してください。
