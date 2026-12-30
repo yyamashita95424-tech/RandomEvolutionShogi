@@ -2,7 +2,7 @@
   "name": "random-evolution-shogi-checks",
   "private": true,
   "scripts": {
-    "test": "node tools/check.mjs && node --test tools/maintenance.test.mjs && node tools/regression.mjs"
+    "test": "node tools/check.mjs && node tools/regression.mjs"
   },
   "devDependencies": {
     "peer": "1.0.2",

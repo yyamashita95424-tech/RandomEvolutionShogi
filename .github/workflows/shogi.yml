@@ -24,4 +24,5 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps chromium
+      - run: node --test tools/maintenance.test.mjs
       - run: npm test
