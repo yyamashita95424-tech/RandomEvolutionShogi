@@ -4166,7 +4166,6 @@ align-items: center;
 .v3373-modal-backdrop.hidden{display:none!important}
 .v3373-modal-box{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:#f5f4f0;color:#14181f;border:2px solid rgba(247,27,120,.55);border-radius:18px;padding:16px;box-shadow:0 20px 45px rgba(0,0,0,.35)}
 /* v3392.0: Guarantee crisp high-contrast readability on lobby footer utility buttons */
-body #menu-screen #v3374-footer-util-group button#btn-v3374-deck-presets,
 body #menu-screen #v3374-footer-util-group button#btn-v3374-save-transfer {
   background: #ffffff !important;
   background-color: #ffffff !important;
@@ -4174,7 +4173,6 @@ body #menu-screen #v3374-footer-util-group button#btn-v3374-save-transfer {
   border: 1.5px solid rgba(23, 37, 84, 0.35) !important;
   opacity: 1 !important;
 }
-body #menu-screen #v3374-footer-util-group button#btn-v3374-deck-presets:hover,
 body #menu-screen #v3374-footer-util-group button#btn-v3374-save-transfer:hover {
   background: #172554 !important;
   background-color: #172554 !important;
@@ -4404,6 +4402,54 @@ body :is([role="dialog"], #ranked-screen, #menu-screen) :is(.bg-black, .bg-slate
   -webkit-text-fill-color: #ffffff !important;
 }
 
+/* 対局中の操作、マイデッキ、棋譜の復習 */
+body #game-screen #game-top-row-2 {gap: 4px !important; flex-wrap: wrap !important; justify-content: center;}
+body #game-screen #game-top-row-2 > button {padding: 5px 8px !important; min-height: 30px; font-size: 12px !important;}
+body #game-screen #game-top-row-2 #btn-game-options {background:#14181f !important; color:white !important;}
+body #game-screen #game-top-row-2 #btn-undo-move.hidden {display:none !important;}
+.play-dialog {margin:auto; padding:16px; overflow:auto; width:min(94vw,460px); max-height:94dvh; color:#171c27; background:#fffefb; border:1px solid #14181f; border-radius:16px; box-shadow:0 16px 64px #10162244; overscroll-behavior:contain; font-size:13px; text-align:left;}
+.play-dialog:not([open]) {display:none !important;}
+.play-dialog::backdrop {background:#0b1123a3;}
+.play-dialog header {display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #d1d5db; padding-bottom:8px; margin-bottom:10px;}
+.play-dialog h3, .play-dialog h4 {font-weight:900; font-size:16px; line-height:1.4;}
+.play-dialog header button {height:32px; width:32px; background:#eeeef0; border-radius:50%; font-weight:bold;}
+.play-dialog p {font-size:12px; line-height:1.5; color:#536174; margin:4px 0 10px;}
+#game-options .option-grid {display:grid; grid-template-columns:1fr 1fr; gap:7px; padding:5px 0;}
+#game-options .option-grid > * {padding:8px; font-size:12px; font-weight:700; min-width:0; min-height:40px; border:1px solid #d3d5d9; border-radius:8px; color:#1c2739; background:white; white-space:normal; overflow-wrap:anywhere;}
+#game-options .option-grid > :hover, .review-choices button:enabled:hover {background:#fff0f6; border-color:#dd196d;}
+#game-options .option-exit {border-top:1px solid #ddd; padding-top:12px; margin-top:8px;}
+#game-options #btn-resign {background:#fff1f2; color:#9f1239; border-color:#fecdd3;}
+.deck-preview {display:grid; gap:6px; font-size:12px; font-weight:600;}
+.deck-preview button, #kifu-library-body button.review-launch {background:#14181f; color:#fff; padding:7px 10px; border-radius:8px; font-size:12px; font-weight:bold;}
+.deck-preview button+button {background:white; color:#14181f; border:1px solid #d3d5d9;}
+#skin-decks-panel .lineup-choice {background:white; border:1px solid #d3d5d9; border-radius:5px; width:100%; padding:5px 0; font-size:11px;}
+#my-decks [data-preset-save], #my-decks [data-preset-load] {min-height:32px;}
+#my-decks [data-preset-load]:disabled {opacity:0.55;}
+#my-decks #v3373-deck-preset-list {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); align-items:start; gap:8px;}
+#my-decks #v3373-deck-preset-list > div {margin:0;}
+.review-meta {display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700; color:#425169; margin-bottom:7px;}
+.review-meta span {padding:2px 10px; color:#fff; background:#15223a; border-radius:20px;}
+.review-board {margin:8px auto 12px; display:grid; width:min(100%,45dvh,370px); aspect-ratio:1; grid-template-columns:repeat(9,1fr) .55fr; grid-template-rows:.55fr repeat(9,1fr); container-type:inline-size;}
+.review-board > * {display:grid; place-items:center; line-height:1;}
+.review-board small {color:#6b5640; font-weight:bold; font-size:3.25cqw;}
+.review-board span {background:#f8dfb0; border:0.5px solid #ae8c57; color:#171717; font:900 6.4cqw/1 "Yu Mincho",serif;}
+.review-board b.enemy {transform:rotate(180deg); color:#83251d;}
+.review-board span.from {background:#bcdfff;}
+.review-board span.to {background:#acf1ce; box-shadow:inset 0 0 0 2px #007755;}
+.review-choices {display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+.review-choices button {border-radius:9px; border:1px solid #bec5d1; font-weight:800; background:white; padding:8px 1px; font-size:clamp(11px,3.35vw,14px);}
+.review-choices small {display:block; font-size:11px; color:#546176;}
+.review-choices button.right {background:#dcfce7; border:2px solid #15803d; color:#14532d;}
+.review-choices button.wrong {background:#ffe4e6; border-color:#be123c; color:#9f1239;}
+.review-feedback:not(:empty) {margin-top:12px; border-top:1px solid #dedede; padding-top:8px; line-height:1.65;}
+.review-feedback strong {font-weight:900;}
+.review-feedback button {margin-top:7px; padding:9px; width:100%; border-radius:8px; font-weight:800; background:#17233b; color:white;}
+@media (max-width:480px) {
+    body #game-screen #game-top-row-2 > button {font-size:10.5px !important; padding:4px !important;}
+    .play-dialog {padding:12px;}
+}
+.review-board span.attacked {background:#ffef8f; box-shadow:inset 0 0 0 1px #aa7c1e;}
+#kifu-review .review-choices button:disabled {opacity:1 !important; cursor:default;}
 </style>
     <script id="i18n-boot-guard">(function(){try{var l=localStorage.getItem('res_game_lang_v1');if(l&&l!=='ja'){document.documentElement.classList.add('i18n-boot-hide');setTimeout(function(){document.documentElement.classList.remove('i18n-boot-hide');},400);}}catch(e){}})();</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4632,10 +4678,10 @@ START ▶
 <span id="menu-gift-unclaimed-badge" class="inline-block px-3 py-1 rounded bg-[#f71b78] text-[#14181f] text-sm sm:text-base font-black tabular-nums"><span data-i18n-key="lobby.1713e0b5">開く ▶</span></span>
 </div>
 </button>
-<button type="button" id="btn-mag-idx-deck" onclick="openSkinModal('player')" class="touch-manipulation mag-index-col text-left p-4 sm:p-6 transition-colors hover:bg-white cursor-pointer flex flex-col justify-between min-h-[152px]">
+<button type="button" id="btn-mag-idx-deck" onclick="openSkinModal('decks')" class="touch-manipulation mag-index-col text-left p-4 sm:p-6 transition-colors hover:bg-white cursor-pointer flex flex-col justify-between min-h-[152px]">
 <div>
 <div class="text-lg sm:text-xl md:text-[24px] font-black tracking-tight text-[#14181f] leading-tight">DECK</div>
-<div class="mt-1.5 text-lg sm:text-xl md:text-[22px] font-black text-[#14181f] leading-snug"><span data-i18n-key="lobby.fca37a69">駒編成・スキル</span></div>
+<div class="mt-1.5 text-lg sm:text-xl md:text-[22px] font-black text-[#14181f] leading-snug"><span data-i18n-key="modal.e08ba2b1">マイデッキ</span></div>
 </div>
 <div class="mt-3.5 text-sm sm:text-base md:text-[17px] font-mono font-black text-[#14181f]/85">LOADOUT</div>
 </button>
@@ -4655,7 +4701,7 @@ START ▶
 <button type="button" id="btn-open-kifu-library" onclick="openKifuLibraryModal()" class="touch-manipulation mag-index-col text-left p-4 sm:p-6 transition-colors hover:bg-white cursor-pointer flex flex-col justify-between min-h-[152px]">
 <div>
 <div class="text-lg sm:text-xl md:text-[24px] font-black tracking-tight text-[#14181f] leading-tight">KIFU ARCHIVE</div>
-<div class="mt-1.5 text-lg sm:text-xl md:text-[22px] font-black text-[#14181f] leading-snug"><span data-i18n-key="lobby.026b321d">棋譜・AI検討</span></div>
+<div class="mt-1.5 text-lg sm:text-xl md:text-[22px] font-black text-[#14181f] leading-snug"><span data-i18n-key="lobby.026b321d">棋譜・復習・AI検討</span></div>
 </div>
 <div class="mt-2.5">
 <span id="menu-kifu-lib-badge" class="px-3 py-1 rounded bg-[#f5f4f0] border border-[#14181f]/35 text-[#14181f] text-sm sm:text-base font-black tabular-nums"><span data-i18n-key="lobby.ccc78a8a">0局</span></span>
@@ -5127,65 +5173,26 @@ START ▶
 <div class="brand-status-bar bg-[#f5f4f0] border border-[#14181f]/25 rounded-xl p-1.5 sm:p-2">
 <span id="tactic-badge" class="hidden" style="display:none !important;" aria-hidden="true"></span>
 <div id="game-top-controls-bar" class="flex flex-col gap-1.5 min-w-0 max-w-full w-full">
-<!-- 1列目：モード・CPU強さ・手数・進化・装備・盤面補助 -->
 <div id="game-top-row-1" class="flex flex-nowrap items-center gap-1 min-w-0 overflow-x-auto">
 <span id="mode-badge" class="px-2.5 py-1 rounded-lg bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] text-xs font-extrabold shrink-0">
 <span data-i18n-key="game.241de3f8">⚔️ CPU練習</span>
 </span>
 <span id="net-status-badge" class="hidden px-2 py-0.5 rounded-md bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] text-[11px] font-bold">
 </span>
-<select aria-label="対局中のCPUレベルを選択" id="ai-strength-select" onchange="onAiStrengthChange()" class="bg-[#f5f4f0] border border-[#14181f]/25 rounded-lg px-2 py-1 text-xs font-bold text-[#14181f] focus:outline-none" data-i18n-aria-label="game.67af760f">
-<option value="1" selected data-i18n-key="game.ba950539">駆け出し Lv.1</option>
-<option value="2" data-i18n-key="game.26950347">入門 Lv.2</option>
-<option value="4" data-i18n-key="game.d3e8faf7">初級 Lv.4</option>
-<option value="6" data-i18n-key="game.e2996a01">中級 Lv.6</option>
-<option value="8" data-i18n-key="game.0d820e24">上級 Lv.8</option>
-<option value="10" data-i18n-key="game.86ff3b57">神域 Lv.10</option>
-</select>
 <span id="move-counter-badge" class="px-2 py-1 bg-[#f5f4f0] rounded-lg text-xs font-extrabold text-[#14181f] tabular-nums">
 <span data-i18n-key="game.3437a699">0手目</span>
 </span>
-<button type="button" id="live-gacha-badge" onclick="openEvoAnalyzerModal()" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 rounded-lg text-[11px] font-extrabold text-[#9d174d] tabular-nums cursor-pointer" title="タップして盤上の進化駒一覧（進化元）と戦力比較を表示" data-i18n-title="game.58689368">
-<span data-i18n-key="game.ccad1765">🎰 進化:0 (SSR:0) 📊</span>
-</button>
-<button type="button" id="live-ability-charge-badge" onclick="openSkinModal('player')" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 rounded-lg text-[11px] font-extrabold text-[#9d174d] tabular-nums cursor-pointer" title="現在装備中の能力と残り回数・コンボチャージ（タップで能力・駒スキン設定）" data-i18n-title="game.94006303">
-<span data-i18n-key="game.f124dd92">🪵 標準</span>
-</button>
-<button type="button" id="btn-player-active-skill" onclick="activatePlayerRuleSkill()" class="touch-manipulation hidden px-2.5 py-1 bg-gradient-to-r from-[#f71b78] to-rose-500 hover:from-[#f71b78] hover:to-rose-400 border border-[#f71b78]/60 rounded-lg text-[11px] font-black text-[#14181f] cursor-pointer shadow animate-pulse" title="装備中プレイヤースキル（パッシブ自動発動）" data-i18n-title="game.3b5dc5a7">
-<span data-i18n-key="game.f0d3ac22">⚡ 能力発動</span>
-</button>
-<button type="button" id="btn-xray-flip" onclick="toggleGlobalXrayFlip()" class="touch-manipulation px-2 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="盤上の全進化駒を一斉に裏返して進化元（元の駒）を透視表示" data-i18n-title="game.134cf109">
-<span data-i18n-key="game.66ceb317">🔄 裏面</span>
-</button>
+</div>
+<div id="game-top-row-2" class="flex flex-nowrap items-center gap-1 min-w-0 overflow-x-auto">
+<button type="button" id="btn-active-effects-summary-v3391" onclick="openActiveEffectsSummaryModalV3391()" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#fce7f3] border border-[#f71b78]/60 rounded-lg text-[11px] font-black text-[#9d174d] shrink-0 transition" title="現在発動中の王・金・プレイヤー能力・おみくじを一覧表示" data-i18n-title="game.98c42b32"><span data-i18n-key="game.16481a5d">✨ 効果</span></button>
 <button type="button" id="btn-heatmap-overlay" onclick="toggleBoardControlHeatmap()" class="touch-manipulation px-2 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="盤面の先手・後手の利き筋（攻撃範囲）と浮き駒（危険・好機）をヒートマップ表示" data-i18n-title="game.7d236799">
 <span data-i18n-key="game.58e71e5c">👁️ 利き筋</span>
 </button>
-</div>
-<!-- 2列目：戦術範囲・棋譜・待った・図鑑・通報・投了・メニュー (v2076.0: ヒント・BGM・画像タブ削除) -->
-<div id="game-top-row-2" class="flex flex-nowrap items-center gap-1 min-w-0 overflow-x-auto">
-<button type="button" id="btn-active-effects-summary-v3391" onclick="openActiveEffectsSummaryModalV3391()" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#fce7f3] border border-[#f71b78]/60 rounded-lg text-[11px] font-black text-[#9d174d] shrink-0 transition" title="現在発動中の王・金・プレイヤー能力・おみくじを一覧表示" data-i18n-title="game.98c42b32"><span data-i18n-key="game.16481a5d">✨ 効果</span></button>
-<button type="button" id="btn-commander-aura-overlay" onclick="toggleCommanderAuraOverlay()" class="touch-manipulation px-2 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="盤上の自分の(王/黒)・(金/金)の戦術効果範囲（タテ列・周囲8マス・王手ライン）を常時オーバーレイ表示" data-i18n-title="game.5e782b91">
-<span data-i18n-key="game.27195edb">🎯 戦術範囲</span>
-</button>
+<button type="button" id="btn-undo-move" onclick="undoLastPracticeTurn()" class="touch-manipulation hidden px-2 py-1 bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="1手戻す（待った・練習/自由配置限定）" data-i18n-title="game.9ca56d80"><span data-i18n-key="game.9313515e">↩️ 待った</span></button>
 <button type="button" id="btn-game-kifu-lib" onclick="openKifuLibraryModal()" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="過去の対局棋譜一覧を開く（リプレイ・最強AI検討）" data-i18n-title="game.15caa5e9">
 <span data-i18n-key="game.d67fa765">📜 棋譜</span>
 </button>
-<button type="button" id="btn-share-pos-url" onclick="copyCurrentPositionShareUrl()" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#fce7f3] border border-[#14181f]/30 rounded-lg text-[11px] font-bold text-[#9d174d] transition" title="現在の進化盤面をURLで共有" data-i18n-title="game.c0a1d604"><span data-i18n-key="game.c67820b2">🔗 局面URL</span></button>
-<button type="button" id="btn-undo-move" onclick="undoLastPracticeTurn()" class="touch-manipulation hidden px-2 py-1 bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="1手戻す（待った・練習/自由配置限定）" data-i18n-title="game.9ca56d80"><span data-i18n-key="game.9313515e">↩️ 待った</span></button>
-<button type="button" id="btn-ai-hint" onclick="showAiHintMove()" class="touch-manipulation hidden px-2 py-1 bg-[#fff8fb] hover:bg-[#fce7f3] border border-[#f71b78]/60 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="AI推奨手を盤面表示（練習/自由配置限定）" data-i18n-title="game.8c5734e2"><span data-i18n-key="game.2d5998d1">💡 ヒント</span></button>
-<button type="button" id="btn-fast-tempo" onclick="toggleFastTempoMode()" class="touch-manipulation px-2 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-extrabold text-[#14181f] cursor-pointer" title="高速・演出スキップ既定ON（タップで切替）" data-i18n-title="game.99e57867"><span data-i18n-key="game.c86f1172">⚡ 高速:ON</span></button>
-<button type="button" onclick="openPieceGuideModal('pieces')" class="touch-manipulation px-2 py-1 bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="駒の動かし方・ルールもくじを確認" data-i18n-title="game.847bc6cb">
-<span data-i18n-key="game.b9876672">📖 図鑑</span>
-</button>
-<button type="button" id="btn-game-report" onclick="openReportModal()" class="touch-manipulation px-2 py-1 bg-rose-950/75 hover:bg-rose-900 border border-rose-500/55 rounded-lg text-xs font-extrabold text-rose-200 cursor-pointer" title="チート・バグ・不具合を通報・報告" data-i18n-title="game.439ab39f">
-<span data-i18n-key="game.1d48e62d">🚨 通報</span>
-</button>
-<button type="button" id="btn-resign" aria-label="投了する" onclick="playerResign()" class="touch-manipulation px-2.5 py-1 bg-rose-900/80 hover:bg-rose-800 border border-rose-600/60 rounded-lg text-xs font-extrabold text-rose-100 cursor-pointer" data-i18n-aria-label="game.7045c901">
-<span data-i18n-key="game.d462b7f2">投了</span>
-</button>
-<button type="button" onclick="confirmLeaveGame()" class="touch-manipulation px-2.5 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-bold text-[#14181f] cursor-pointer">
-<span data-i18n-key="game.8f99b5f7">メニュー</span>
-</button>
+<button type="button" id="btn-game-options" class="px-2 py-1 rounded-lg font-bold" aria-haspopup="dialog" onclick="document.getElementById('game-options').showModal()">☰ <span data-i18n-key="game.8f99b5f7">メニュー</span></button>
 </div>
 </div>
 </div>
@@ -6095,6 +6102,12 @@ OK
 </div>
 <!-- タブ③：マイデッキ・おすすめ・共有コード -->
 <div id="skin-decks-panel" class="hidden space-y-3">
+<section id="my-decks" data-i18n-skip="1" class="space-y-2">
+<h3 id="v3373-deck-title" class="font-black text-sm"></h3>
+          <p id="v3373-deck-desc" class="text-[11px] text-[#475569]"></p>
+          <div id="v3373-deck-preset-list" class="space-y-2"></div>
+          <div id="v3373-deck-preset-msg" class="text-[11px] font-bold text-[#9d174d]"></div>
+</section>
 <div id="skin-decks-panel-content" class="space-y-3"></div>
 <div class="p-2.5 rounded-xl bg-[#f5f4f0] border border-[#f71b78]/60 space-y-1.5 text-xs">
 <div class="font-black text-[#9d174d] text-[11px]"><span data-i18n-key="modal.dc3ae345">📋 デッキコード共有</span></div>
@@ -6391,6 +6404,53 @@ OK
 </div>
 </div>
 </div>
+<dialog id="game-options" class="play-dialog" aria-labelledby="game-options-title" onkeydown="event.stopPropagation(); if(event.key==='Escape'){ event.preventDefault(); this.close(); }" onclick="if(event.target===this || event.target.closest('button')) this.close()">
+<header><h3 id="game-options-title">対局メニュー</h3><button type="button" aria-label="閉じる" autofocus>✕</button></header>
+<p>対局中はメニューを開いても時計が進みます。</p>
+<div class="option-grid">
+<select aria-label="対局中のCPUレベルを選択" id="ai-strength-select" onchange="onAiStrengthChange()" class="bg-[#f5f4f0] border border-[#14181f]/25 rounded-lg px-2 py-1 text-xs font-bold text-[#14181f] focus:outline-none" data-i18n-aria-label="game.67af760f">
+<option value="1" selected data-i18n-key="game.ba950539">駆け出し Lv.1</option>
+<option value="2" data-i18n-key="game.26950347">入門 Lv.2</option>
+<option value="4" data-i18n-key="game.d3e8faf7">初級 Lv.4</option>
+<option value="6" data-i18n-key="game.e2996a01">中級 Lv.6</option>
+<option value="8" data-i18n-key="game.0d820e24">上級 Lv.8</option>
+<option value="10" data-i18n-key="game.86ff3b57">神域 Lv.10</option>
+</select>
+<button type="button" id="live-gacha-badge" onclick="openEvoAnalyzerModal()" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 rounded-lg text-[11px] font-extrabold text-[#9d174d] tabular-nums cursor-pointer" title="タップして盤上の進化駒一覧（進化元）と戦力比較を表示" data-i18n-title="game.58689368">
+<span data-i18n-key="game.ccad1765">🎰 進化:0 (SSR:0) 📊</span>
+</button>
+<button type="button" id="live-ability-charge-badge" onclick="openSkinModal('player')" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 rounded-lg text-[11px] font-extrabold text-[#9d174d] tabular-nums cursor-pointer" title="現在装備中の能力と残り回数・コンボチャージ（タップで能力・駒スキン設定）" data-i18n-title="game.94006303">
+<span data-i18n-key="game.f124dd92">🪵 標準</span>
+</button>
+<button type="button" id="btn-xray-flip" onclick="toggleGlobalXrayFlip()" class="touch-manipulation px-2 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="盤上の全進化駒を一斉に裏返して進化元（元の駒）を透視表示" data-i18n-title="game.134cf109">
+<span data-i18n-key="game.66ceb317">🔄 裏面</span>
+</button>
+<button type="button" id="btn-commander-aura-overlay" onclick="toggleCommanderAuraOverlay()" class="touch-manipulation px-2 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="盤上の自分の(王/黒)・(金/金)の戦術効果範囲（タテ列・周囲8マス・王手ライン）を常時オーバーレイ表示" data-i18n-title="game.5e782b91">
+<span data-i18n-key="game.27195edb">🎯 戦術範囲</span>
+</button>
+<button type="button" id="btn-ai-hint" onclick="showAiHintMove()" class="touch-manipulation hidden px-2 py-1 bg-[#fff8fb] hover:bg-[#fce7f3] border border-[#f71b78]/60 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="AI推奨手を盤面表示（練習/自由配置限定）" data-i18n-title="game.8c5734e2"><span data-i18n-key="game.2d5998d1">💡 ヒント</span></button>
+<button type="button" id="btn-fast-tempo" onclick="toggleFastTempoMode()" class="touch-manipulation px-2 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-extrabold text-[#14181f] cursor-pointer" title="高速・演出スキップ既定ON（タップで切替）" data-i18n-title="game.99e57867"><span data-i18n-key="game.c86f1172">⚡ 高速:ON</span></button>
+<button type="button" onclick="openPieceGuideModal('pieces')" class="touch-manipulation px-2 py-1 bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 rounded-lg text-xs font-extrabold text-[#9d174d] cursor-pointer" title="駒の動かし方・ルールもくじを確認" data-i18n-title="game.847bc6cb">
+<span data-i18n-key="game.b9876672">📖 図鑑</span>
+</button>
+<button type="button" id="btn-game-report" onclick="openReportModal()" class="touch-manipulation px-2 py-1 bg-rose-950/75 hover:bg-rose-900 border border-rose-500/55 rounded-lg text-xs font-extrabold text-rose-200 cursor-pointer" title="チート・バグ・不具合を通報・報告" data-i18n-title="game.439ab39f">
+<span data-i18n-key="game.1d48e62d">🚨 通報</span>
+</button>
+<button type="button" id="btn-share-pos-url" onclick="copyCurrentPositionShareUrl()" class="touch-manipulation px-2 py-1 bg-[#fff8fb] hover:bg-[#fce7f3] border border-[#14181f]/30 rounded-lg text-[11px] font-bold text-[#9d174d] transition" title="現在の進化盤面をURLで共有" data-i18n-title="game.c0a1d604"><span data-i18n-key="game.c67820b2">🔗 局面URL</span></button>
+</div>
+<div class="option-grid option-exit">
+<button type="button" id="btn-resign" aria-label="投了する" onclick="playerResign()" class="touch-manipulation px-2.5 py-1 bg-rose-900/80 hover:bg-rose-800 border border-rose-600/60 rounded-lg text-xs font-extrabold text-rose-100 cursor-pointer" data-i18n-aria-label="game.7045c901">
+<span data-i18n-key="game.d462b7f2">投了</span>
+</button>
+<button type="button" id="btn-leave-game" onclick="confirmLeaveGame()" class="touch-manipulation px-2.5 py-1 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 rounded-lg text-xs font-bold text-[#14181f] cursor-pointer">
+対局を退出
+</button>
+</div>
+</dialog>
+<dialog id="kifu-review" class="play-dialog" data-i18n-skip="1" aria-labelledby="review-title" onkeydown="event.stopPropagation(); if(event.key==='Escape'){ event.preventDefault(); this.close(); }">
+<header><h3 id="review-title">復習問題</h3><button type="button" aria-label="閉じる" onclick="this.closest('dialog').close()">✕</button></header>
+<div id="review-content"></div>
+</dialog>
 <!-- ========================================== -->
 <!-- v1087.0: チート通報・バグ報告モーダル -->
 <!-- ========================================== -->
@@ -6441,7 +6501,7 @@ OK
                     <textarea id="report-detail-input" aria-label="詳しい状況を入力" oninput="updateReportDetailCharCount()" rows="3" maxlength="1000" placeholder="いつ・どの画面で・何が起きたかをご記入ください（例：52手目に(金/金)を長押ししても発動しない 等）" class="w-full bg-[#f5f4f0] border border-[#14181f]/25 rounded-lg px-2.5 py-2 text-xs text-[#14181f] focus:outline-none focus:border-rose-400 resize-y" data-i18n-aria-label="modal.8498bd86" data-i18n-placeholder="modal.6104cfdf"></textarea>
 <div class="flex items-center justify-end text-[10px] text-[#14181f]/75"><span id="report-detail-char-count" class="tabular-nums">0 / 1000</span></div>
 </div>
-<!-- 送信結果メッセージ -->
+<!-- 端末内の保存結果 -->
 <div id="report-status-msg" class="hidden p-2.5 rounded-xl bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] text-[11px] font-bold"></div>
 <!-- 対局状況の自動添付（折りたたみ式でスッキリ） -->
 <div class="p-2.5 rounded-xl bg-[#f5f4f0] border border-[#14181f]/25 space-y-1.5">
@@ -6454,19 +6514,18 @@ OK
                         <pre id="report-diag-preview" class="mt-1.5 text-[9px] text-[#14181f]/75 font-mono bg-[#f5f4f0] border border-[#14181f]/25 rounded-lg p-2 max-h-24 overflow-y-auto whitespace-pre-wrap break-all"></pre>
 </details>
 </div>
-<!-- 送信済み履歴 -->
+<!-- 端末内の記録 -->
 <details class="pt-1 border-t border-[#14181f]/25 space-y-1.5">
 <summary class="cursor-pointer flex items-center justify-between gap-2 select-none">
-<span class="font-black text-[#14181f] text-[11px]"><span data-i18n-key="modal.4bc72eec">📜 送信済み履歴を見る</span></span>
+<span class="font-black text-[#14181f] text-[11px]"><span id="report-local-history" data-i18n-skip="1">📜 この端末の記録</span></span>
 <span id="report-history-count" class="text-[10px] font-bold text-[#14181f]/75 tabular-nums"><span data-i18n-key="modal.e1ea7358">0件</span></span>
 </summary>
 <div id="report-history-list" class="mt-1.5 space-y-1.5 max-h-36 overflow-y-auto overscroll-contain"></div>
 </details>
 </div>
-<!-- 下部固定フッター：いつでも押せるメイン送信ボタン -->
 <div class="p-3 bg-[#f5f4f0] border-t border-[#14181f]/25 space-y-1.5 shrink-0">
 <button type="button" id="btn-report-submit" onclick="submitBugOrCheatReport()" class="touch-manipulation w-full py-3 px-4 bg-gradient-to-r from-rose-500 via-[#ec4899] to-[#db2777] hover:from-rose-400 hover:to-[#db2777] text-[#14181f] font-black rounded-xl text-sm cursor-pointer shadow-lg">
-<span data-i18n-key="modal.35f2948b">📨 通報・報告を送信する</span>
+<span id="report-local-label" data-i18n-skip="1">この端末に保存</span>
 </button>
 <div class="grid grid-cols-2 gap-1.5">
 <button type="button" id="btn-report-copy" onclick="copyReportPayloadToClipboard()" class="touch-manipulation py-1.5 px-2 bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-bold rounded-lg text-[10px] cursor-pointer">
@@ -7056,8 +7115,9 @@ reportLogsList = out;
 function saveReportHistory() {
 try {
 localStorage.setItem(REPORT_STORAGE_KEY, JSON.stringify(reportLogsList.slice(0, 50)));
-} catch (e) {}
+} catch (e) { return false; }
 updateMenuReportBadgeUI();
+return true;
 }
 function updateMenuReportBadgeUI() {
 const badge = document.getElementById('menu-report-count-badge');
@@ -7205,6 +7265,8 @@ return `<div class="p-2 rounded-lg bg-[#f5f4f0] border border-[#14181f]/25 space
 }).join('');
 }
 function openReportModal(defaultCat = null) {
+document.getElementById('report-local-history').textContent = htL({ja:'📜 この端末の記録',en:'Saved on this device','zh-CN':'本机记录','zh-TW':'本機記錄',ko:'이 기기의 기록',es:'Historial local'});
+document.getElementById('report-local-label').textContent = htL({ja:'この端末に保存',en:'Save on this device','zh-CN':'保存到本机','zh-TW':'儲存到本機',ko:'이 기기에 저장',es:'Guardar en este dispositivo'});
 loadReportHistory();
 const modal = document.getElementById('report-modal');
 if (!modal) return;
@@ -7303,19 +7365,28 @@ statusEl.classList.remove('hidden');
 return { ok: false, reason: 'empty_detail' };
 }
 loadReportHistory();
+const previousLogs = reportLogsList.slice();
 reportLogsList.unshift(rep);
 if (reportLogsList.length > 50) reportLogsList.pop();
-saveReportHistory();
+if (!saveReportHistory()) {
+reportLogsList = previousLogs;
+if (statusEl) {
+statusEl.textContent = htL({ja:'保存できませんでした。空き容量を確認するか、内容をコピーしてください。',en:'Could not save. Check storage or copy the details.'});
+statusEl.className = 'p-2 text-rose-800 text-xs font-bold';
+}
+return {ok:false, reason:'storage'};
+}
+const savedMessage = htL({ja:'この端末だけに保存しました。',en:'Saved only on this device.','zh-CN':'仅保存在本机。','zh-TW':'僅儲存於本機。',ko:'이 기기에만 저장했습니다.',es:'Guardado solo en este dispositivo.'});
 renderReportHistoryList();
 const detailEl = document.getElementById('report-detail-input');
 if (detailEl) detailEl.value = '';
 if (typeof playSound === 'function') playSound('ui_equip');
 if (statusEl) {
-statusEl.innerText = `✅ 通報・報告を送信（受付）しました！（受付番号: ${rep.id}）`;
+statusEl.textContent = savedMessage;
 statusEl.className = 'p-2 rounded-lg bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] text-[11px] font-bold';
 statusEl.classList.remove('hidden');
 }
-if (typeof showUiActionToast === 'function') showUiActionToast('📨 通報・報告を送信しました！', 'emerald');
+if (typeof showUiActionToast === 'function') showUiActionToast(savedMessage, 'emerald');
 return { ok: true, report: rep };
 }
 function copyReportPayloadToClipboard() {
@@ -9573,7 +9644,6 @@ if (typeof recordDailyMissionProgress === 'function') recordDailyMissionProgress
 if (typeof pieceAbilityTriggerCount === 'object' && pieceAbilityTriggerCount) {
 pieceAbilityTriggerCount[gId] = (Number(pieceAbilityTriggerCount[gId]) || 0) + 1;
 }
-if (typeof updatePlayerActiveSkillButton === 'function') updatePlayerActiveSkillButton();
 if (selectedPiece && !selectedPiece.fromKomadai) {
 const curP = board[selectedPiece.r]?.[selectedPiece.c];
 if (!curP || curP.player !== mySide) {
@@ -10837,8 +10907,8 @@ const _activePrefixLbl = _isNonJpBuff
 const _buffSep = _isNonJpBuff && (currentGameLang === 'en' || currentGameLang === 'es' || currentGameLang === 'ko') ? ' · ' : '・';
 const _renderedBuffTags = _isNonJpBuff ? buffTags.map(t => translateUiString(t, currentGameLang)) : buffTags;
 const buffSummary = buffTags.length > 0
-? `<div class="flex items-center gap-1 flex-wrap"><span class="text-[10px] font-black text-[#9d174d]">${_activePrefixLbl}${_renderedBuffTags.join(_buffSep)}</span><button type="button" onclick="openSkinModal('king')" class="px-1.5 py-0.2 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">👑王設定</button><button type="button" onclick="openSkinModal('gold')" class="px-1.5 py-0.2 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">🟡金設定</button></div>`
-: `<div class="flex items-center gap-1"><button type="button" onclick="openSkinModal('king')" class="px-1.5 py-0.2 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">👑(王/黒)のロードマップ設定</button><button type="button" onclick="openSkinModal('gold')" class="px-1.5 py-0.2 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">🟡(金/金)のトークン設定</button></div>`;
+? `<div class="flex items-center gap-1 flex-wrap"><span class="text-[10px] font-black text-[#9d174d]">${_activePrefixLbl}${_renderedBuffTags.join(_buffSep)}</span></div>`
+: '';
 const radarHtml = computeSelectedPiecePromoRadarHtml();
 const oppHiddenRow = (() => {
 const tutStepNow = (gameModeType === 'tutorial' && typeof TUTORIAL_STEPS !== 'undefined') ? TUTORIAL_STEPS[tutorialStepIndex] : null;
@@ -10921,7 +10991,6 @@ bar.innerHTML = `<div class="w-full space-y-1.5">
 if (typeof applyGameLanguageToRoot === 'function' && typeof currentGameLang !== 'undefined' && currentGameLang !== 'ja') {
 applyGameLanguageToRoot(bar, currentGameLang, true);
 }
-updatePlayerActiveSkillButton();
 }
 function computeSelectedPiecePromoRadarHtml() {
 if (!selectedPiece || selectedPiece.fromKomadai || selectedPiece.player !== mySide) return '';
@@ -11159,13 +11228,6 @@ activeFlipKey = null;
 render();
 }
 }, 1500);
-}
-function updatePlayerActiveSkillButton() {
-const btn = document.getElementById('btn-player-active-skill');
-if (btn) btn.classList.add('hidden');
-}
-function activatePlayerRuleSkill(targetPieceType = null) {
-return false;
 }
 function tryTriggerOpponentActivePlayerSkill(oppSide, playerSide = mySide) {
 if (!isGameActive || isReplayMode || gameModeType === 'tutorial' || !opponentHiddenDeckState || oppSide === mySide) return false;
@@ -11811,7 +11873,8 @@ applyI18nToSubtree(box);
 }
 }
 const decksBox = document.getElementById('skin-decks-panel-content');
-if (decksBox) {
+if (decksBox && activeSkinModalTab === 'decks') {
+window._syncDeckPresetsModalTextsV3394?.();
 const presetButtons = STANDALONE_RECOMMENDED_PRESETS.map(pr => {
 const curK = migrateLegacyPieceAbilityId('K', getPieceAbilityId('K'));
 const curGl = migrateLegacyPieceAbilityId('G_L', getPieceAbilityId('G_L'));
@@ -11835,7 +11898,7 @@ decksBox.innerHTML = `
                     </div>
                 `;
 if (typeof applyGameLanguageToRoot === 'function' && typeof currentGameLang !== 'undefined' && currentGameLang !== 'ja') {
-applyGameLanguageToRoot(box, currentGameLang, true);
+applyGameLanguageToRoot(decksBox, currentGameLang, true);
 }
 }
 }
@@ -12102,7 +12165,8 @@ ${cardsHtml || '<div class="py-6 text-center space-y-2"><div class="text-xs text
         function saveTacticalDecks() {
             try {
                 localStorage.setItem(TACTICAL_DECKS_STORAGE_KEY, JSON.stringify(tacticalDeckSlots));
-            } catch (e) {}
+                return true;
+            } catch (e) { return false; }
         }
 
         function isTacticalDeckEquipped(slotIdx) {
@@ -12150,26 +12214,6 @@ ${cardsHtml || '<div class="py-6 text-center space-y-2"><div class="text-xs text
             return true;
         }
 
-        function saveCurrentToTacticalDeckSlot(slotIdx) {
-            const safeSlot = (slotIdx === null || slotIdx === '' || typeof slotIdx === 'boolean') ? NaN : Number(slotIdx);
-            if (!Number.isInteger(safeSlot) || safeSlot < 0 || safeSlot >= 3) return false;
-            const pAb = getPlayerAbilityId();
-            const cleanPa = {
-                K: getPieceAbilityId('K'),
-                G_L: getPieceAbilityId('G_L'),
-                G_R: getPieceAbilityId('G_R')
-            };
-            tacticalDeckSlots[safeSlot] = {
-                slot: safeSlot + 1,
-                name: generateTacticalDeckAutoName(pAb, cleanPa),
-                playerAbility: pAb,
-                pieceAbilities: cleanPa
-            };
-            saveTacticalDecks();
-            renderSkinModal3LayerSummary();
-            updatePrematch3LayerDeckBars();
-            return true;
-        }
 
         // v14.2: 3デッキ相性補完スコア（1BAN耐性）診断 ＆ ワンタップ大会推奨3デッキ一括編成（4大バランスパッケージ）
         const TOURNAMENT_3DECK_LINEUP_PACKAGES = {
@@ -12335,6 +12379,7 @@ ${cardsHtml || '<div class="py-6 text-center space-y-2"><div class="text-xs text
 
         function buildMyTacticalDecksStripHTML() {
             const nums = ['①', '②', '③'];
+            const options = window.savedDeckOptions?.() || '';
             const cards = [0, 1, 2].map(idx => {
                 const d = tacticalDeckSlots[idx] || DEFAULT_TACTICAL_DECK_SLOTS[idx];
                 const isEq = isTacticalDeckEquipped(idx);
@@ -12357,11 +12402,13 @@ ${isEq ? '<span class="px-1 py-0.2 rounded bg-[#f71b78] text-[#14181f] font-blac
 ${synBadge}
 </div>
 <div class="text-[#14181f] truncate">👤${pDef.shortName} ｜ 👑${kDef.shortName}/${glDef.shortName}/${grDef.shortName}</div>
-<div class="grid grid-cols-3 gap-1 pt-0.5">
+<div class="grid grid-cols-2 gap-1 pt-0.5">
 <button type="button" onclick="equipTacticalDeckSlot(${idx})" class="py-0.5 px-1 rounded bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-black cursor-pointer">📂 装着</button>
-<button type="button" onclick="saveCurrentToTacticalDeckSlot(${idx})" class="touch-manipulation py-0.5 px-1 rounded bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 text-[#14181f] font-bold cursor-pointer" title="現在の👤プレイヤースキル＋👑王・(金/金)戦術をこのスロットに上書き保存">💾 保存</button>
-<button type="button" onclick="copyTacticalDeckSlotCode(${idx})" class="py-0.5 px-1 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] font-black cursor-pointer" title="このマイデッキの共有コードをワンタップでコピー">📋 コード</button>
+<button type="button" onclick="copyTacticalDeckSlotCode(${idx})" class="py-0.5 px-1 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] font-black cursor-pointer" title="この大会用デッキの共有コードをワンタップでコピー">📋 コード</button>
 </div>
+<select class="lineup-choice" aria-label="大会用デッキ${idx+1}の入れ替え" onchange="useSavedDeckInLineup(${idx}, this.value)" ${options ? '' : 'disabled'}>
+<option value="">${options ? 'マイデッキから選択' : '先にマイデッキへ保存'}</option>${options}
+</select>
 </div>
 `;
             }).join('');
@@ -12372,7 +12419,7 @@ ${synBadge}
             return `
 <div class="pt-1 border-t border-[#14181f]/25 space-y-1">
 <div class="flex items-center justify-between gap-1 flex-wrap text-[9px]">
-<span class="font-black text-[#9d174d]">🧬 マイ戦術デッキ①〜③（3スロット保存・大会ラインナップ）</span>
+<span class="font-black text-[#9d174d]">🧬 大会用ラインナップ（選択時の編成をコピー）</span>
 <span class="px-1.5 py-0.2 rounded border font-black text-[8px] ${cov.gradeCls}">🛡️3デッキ補完 ${cov.score}点【${cov.grade}】（1BAN耐性:${cov.avgBanResilienceWr}%）</span>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-1">${cards}</div>
@@ -12384,52 +12431,6 @@ ${synBadge}
 `;
         }
 
-        function detectActiveCommanderPresetId() {
-            const k = migrateLegacyPieceAbilityId('K', getPieceAbilityId('K'));
-            const gl = migrateLegacyPieceAbilityId('G_L', getPieceAbilityId('G_L'));
-            const gr = migrateLegacyPieceAbilityId('G_R', getPieceAbilityId('G_R'));
-            if (k === 'tok_k_03' && gl === 'tok_g_46' && gr === 'tok_g_39') return 'rush_combo';
-            if (k === 'tok_k_15' && gl === 'tok_g_62' && gr === 'tok_g_43') return 'ssr_hunter';
-            if (k === 'tok_k_01' && gl === 'tok_g_22' && gr === 'tok_g_19') return 'iron_guard';
-            if (k === 'tok_k_11' && gl === 'tok_g_19' && gr === 'tok_g_36') return 'spatial_master';
-            return 'custom';
-        }
-
-        function cyclePrematchPlayerAbility() {
-            const keys = Object.keys(PIECE_SKINS_DEF).filter(k => !REMOVED_PLAYER_ABILITY_IDS.has(k));
-            if (keys.length === 0) return;
-            const curIdx = Math.max(0, keys.indexOf(getPlayerAbilityId()));
-            const nextKey = keys[(curIdx + 1) % keys.length];
-            setPlayerAbility(nextKey);
-            updatePrematch3LayerDeckBars();
-        }
-
-        function applyPrematchCommanderPreset(presetId) {
-            applyPieceAbilityPreset(presetId);
-            updatePlayerAbilityUI();
-            updatePrematch3LayerDeckBars();
-        }
-
-        function cyclePrematchKingRoadmap() {
-            const ids = KING_GACHA_POOL.map(x => x.id);
-            if (ids.length === 0) return;
-            const cur = migrateLegacyPieceAbilityId('K', getPieceAbilityId('K'));
-            const idx = ids.indexOf(cur);
-            const nextId = ids[(idx + 1) % ids.length];
-            setPieceAbility('K', nextId);
-            updatePrematch3LayerDeckBars();
-        }
-
-        function cyclePrematchGoldSlot(slotKey = 'G_L') {
-            const ids = GOLD_GACHA_POOL.map(x => x.id);
-            if (ids.length === 0) return;
-            const cur = migrateLegacyPieceAbilityId(slotKey, getPieceAbilityId(slotKey));
-            const idx = ids.indexOf(cur);
-            const nextId = ids[(idx + 1) % ids.length];
-            setPieceAbility(slotKey, nextId);
-            updatePrematch3LayerDeckBars();
-        }
-
         function buildPrematch3LayerDeckBarHTML(contextMode = 'practice') {
             const pId = getPlayerAbilityId();
             const pDef = PIECE_SKINS_DEF[pId] || PIECE_SKINS_DEF.default;
@@ -12439,7 +12440,6 @@ ${synBadge}
             const kDef = PIECE_ABILITIES_DEF[kIdP] || PIECE_ABILITIES_DEF.none;
             const glDef = PIECE_ABILITIES_DEF[glIdP] || PIECE_ABILITIES_DEF.none;
             const grDef = PIECE_ABILITIES_DEF[grIdP] || PIECE_ABILITIES_DEF.none;
-            const activePreset = detectActiveCommanderPresetId();
             const omikujiEff = getActiveOmikujiEffect();
             const omikujiLabel = omikujiEff
                 ? `No.${String(omikujiEff.num || 1).padStart(2, '0')} ${omikujiEff.rank}・${omikujiEff.name}（公開）`
@@ -12448,81 +12448,17 @@ ${synBadge}
             const upPct = sim ? sim.upPct : '0.0';
             const ssrPct = sim ? sim.ssrPct : '0.0';
 
-            const presets = [
-                { id: 'rush_combo', label: '🐉(龍/桃＋)(馬/青＋)速攻陣' },
-                { id: 'ssr_hunter', label: '👑創世覚醒陣' },
-                { id: 'iron_guard', label: '⏳時空封鎖陣' },
-                { id: 'spatial_master', label: '🔒完全封印陣' }
-            ];
-            const presetBtns = presets.map(pr => {
-                const isAct = activePreset === pr.id;
-                const cls = isAct
-                    ? 'bg-[#f71b78] text-[#14181f] border-[#f71b78]/60 font-black shadow'
-                    : 'bg-[#f5f4f0] hover:bg-[#fce7f3] text-[#14181f] border-[#14181f]/25 font-bold';
-                return `<button type="button" onclick="applyPrematchCommanderPreset('${pr.id}')" class="py-1 px-1.5 rounded border text-[10px] transition cursor-pointer ${cls}">${pr.label}</button>`;
-            }).join('');
-
             const pStarTag = (pId !== 'default' && typeof getAbilityAwakeningLevel === 'function') ? ` [Lv.${getAbilityAwakeningLevel('player', pId)}]` : '';
             const kStar = (kIdP !== 'none' && typeof getAbilityAwakeningLevel === 'function') ? `Lv.${getAbilityAwakeningLevel('piece', kIdP)}` : '';
             const glStar = (glIdP !== 'none' && typeof getAbilityAwakeningLevel === 'function') ? `Lv.${getAbilityAwakeningLevel('piece', glIdP)}` : '';
             const grStar = (grIdP !== 'none' && typeof getAbilityAwakeningLevel === 'function') ? `Lv.${getAbilityAwakeningLevel('piece', grIdP)}` : '';
-            const gachaTicketsNow = (typeof abilityGachaState === 'object' && abilityGachaState) ? Math.max(0, Number(abilityGachaState.tickets) || 0) : 0;
-            const kingTicketsNow = (typeof tokenGachaState === 'object' && tokenGachaState) ? Math.max(0, Number(tokenGachaState.kingTickets) || 0) : 0;
-            const goldTicketsNow = (typeof tokenGachaState === 'object' && tokenGachaState) ? Math.max(0, Number(tokenGachaState.goldTickets) || 0) : 0;
-
             return `
-<div class="flex items-center justify-between gap-2 flex-wrap">
-<span class="font-black text-[#9d174d]">⚔️ 出陣前・4枠戦術デッキ編成（👤スキル・👑黒・🟡金・⛩️おみくじ）</span>
-<div class="flex items-center gap-1.5 flex-wrap">
-<span class="px-2 py-0.5 rounded-full bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] text-[10px] font-black">✨ (王/黒)・(金/金)自由編成</span>
-<button type="button" onclick="openAbilityGachaModal('draw')" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#f71b78] to-[#db2777] hover:from-[#f71b78] hover:to-[#db2777] border border-[#f71b78]/60 text-[#9d174d] text-[10px] font-black cursor-pointer">🎰 プレイヤースキル (🎫${gachaTicketsNow})</button>
-<button type="button" onclick="openAbilityGachaModal('king')" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#f71b78] to-rose-500/30 hover:from-[#f71b78] hover:to-rose-500/45 border border-[#f71b78]/60 text-[#9d174d] text-[10px] font-black cursor-pointer">👑 (王/黒)ガチャ (👑${kingTicketsNow})</button>
-<button type="button" onclick="openAbilityGachaModal('gold')" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#f71b78] to-[#db2777] hover:from-[#f71b78] hover:to-[#db2777] border border-[#f71b78]/60 text-[#9d174d] text-[10px] font-black cursor-pointer">🟡 (金/金)ガチャ (🟡${goldTicketsNow})</button>
-<span class="px-2 py-0.5 rounded-full bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] text-[10px] font-black tabular-nums">🎲 白成り期待値：強化 ${upPct}% ／ (龍/桃＋)・(馬/青＋) ${ssrPct}%</span>
-</div>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px]">
-<div class="p-2 rounded-lg bg-[#f5f4f0] border border-[#f71b78]/60 flex flex-col justify-between gap-1">
-<div class="flex items-center justify-between gap-1">
-<span class="text-[#9d174d] font-black">① 👤 プレイヤースキル</span>
-<div class="flex items-center gap-1">
-<button type="button" onclick="cyclePrematchPlayerAbility()" class="px-1.5 py-0.5 rounded bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-black text-[9px] cursor-pointer" title="ワンタップで次のプレイヤースキルに切替">🔄 切替</button>
-<button type="button" onclick="openSkinModal('player')" class="px-1.5 py-0.5 rounded bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 text-[#14181f] font-bold text-[9px] cursor-pointer">一覧</button>
-</div>
-</div>
-<div class="font-black text-[#14181f] truncate">${pDef.name}${pStarTag}</div>
-<div class="text-[9px] text-[#14181f]/75 truncate">${pDef.desc}</div>
-</div>
-<div class="p-2 rounded-lg bg-[#f5f4f0] border border-[#f71b78]/60 flex flex-col justify-between gap-1">
-<div class="flex items-center justify-between gap-1">
-<span class="text-[#9d174d] font-black">② 👑 (王/黒)のロードマップ</span>
-<div class="flex items-center gap-1">
-<button type="button" onclick="cyclePrematchKingRoadmap()" class="px-1.5 py-0.5 rounded bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-black text-[9px] cursor-pointer" title="ワンタップで次の(王/黒)のロードマップに切替">🔄 切替</button>
-<button type="button" onclick="openSkinModal('king')" class="px-1.5 py-0.5 rounded bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 text-[#14181f] font-bold text-[9px] cursor-pointer">一覧</button>
-</div>
-</div>
-<div class="font-black text-[#14181f] truncate">👑 ${kDef.shortName || kDef.name}${kStar ? ` (${kStar})` : ''}</div>
-<div class="text-[9px] text-[#14181f]/75 truncate">${kDef.desc || '王の累計進化ロードマップ'}</div>
-</div>
-<div class="p-2 rounded-lg bg-[#f5f4f0] border border-[#f71b78]/60 flex flex-col justify-between gap-1">
-<div class="flex items-center justify-between gap-1">
-<span class="text-[#9d174d] font-black">③ 🟡 (金/金)のトークン</span>
-<div class="flex items-center gap-1">
-<button type="button" onclick="cyclePrematchGoldSlot('G_L')" class="px-1.5 py-0.5 rounded bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-black text-[9px] cursor-pointer" title="左(金/金)のトークンを順に切替">🔄左金</button>
-<button type="button" onclick="cyclePrematchGoldSlot('G_R')" class="px-1.5 py-0.5 rounded bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-black text-[9px] cursor-pointer" title="右(金/金)のトークンを順に切替">🔄右金</button>
-<button type="button" onclick="openSkinModal('gold')" class="px-1.5 py-0.5 rounded bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 text-[#14181f] font-bold text-[9px] cursor-pointer">一覧</button>
-</div>
-</div>
-<div class="font-bold text-[#14181f] truncate">左金: ${glDef.shortName || glDef.name}${glStar ? `(${glStar})` : ''} ／ 右金: ${grDef.shortName || grDef.name}${grStar ? `(${grStar})` : ''}</div>
-<div class="grid grid-cols-2 gap-1 pt-0.5">${presetBtns}</div>
-</div>
-<div class="p-2 rounded-lg bg-[#f5f4f0] border border-rose-500/40 flex flex-col justify-between gap-1">
-<div class="flex items-center justify-between gap-1">
-<span class="text-rose-300 font-black">④ ⛩️ おみくじ効果</span>
-<button type="button" onclick="openOmikujiModal()" class="px-1.5 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/60 text-rose-100 font-black text-[9px] cursor-pointer">⛩️ 神社へ</button>
-</div>
-<div class="font-black text-[#14181f] truncate">${omikujiLabel}</div>
-<div class="text-[9px] text-[#14181f]/75 truncate">${omikujiEff ? omikujiEff.desc : '1日1回無料・24時間進化確率アップ'}</div>
+<div class="deck-preview">
+<div><strong>👤 ${pDef.shortName || pDef.name}${pStarTag}</strong>　👑 ${kDef.shortName} ${kStar}　左金 ${glDef.shortName} ${glStar} ／ 右金 ${grDef.shortName} ${grStar}</div>
+<div>🎲 白成り期待値　強化 ${upPct}% ／ 龍・馬 ${ssrPct}%</div>
+<div class="flex gap-2 items-center flex-wrap">
+<button type="button" onclick="openSkinModal('decks')" data-i18n-key="modal.e08ba2b1">🧬 マイデッキ</button>
+<button type="button" onclick="openOmikujiModal()">⛩️ ${omikujiLabel}</button>
 </div>
 </div>
 ${(() => {
@@ -12530,7 +12466,6 @@ const syns = detectActiveSynergyCombos(pId, pieceCustomAbilities);
 if (syns.length === 0) return '';
 return `<div class="px-2 py-1 rounded-lg bg-gradient-to-r from-[#fff8fb] to-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-black text-[10px]">✨ 能力覚醒発動中: ${syns.map(s => `${s.icon}${s.name}（${s.bonusText}）`).join(' ／ ')}</div>`;
 })()}
-                ${buildMyTacticalDecksStripHTML()}
             `;
 }
 function updatePrematch3LayerDeckBars() {
@@ -16022,15 +15957,6 @@ return m;
 function getGachaYenBalance() {
 return Math.max(0, Math.floor(Number(abilityGachaState?.gachaYen) || 0));
 }
-function chargeGachaYen(amount = 1000) {
-const add = Math.max(0, Math.floor(Number(amount) || 0));
-if (add <= 0) return getGachaYenBalance();
-abilityGachaState.gachaYen = getGachaYenBalance() + add;
-saveAbilityGachaState();
-const note = `💴 ${add.toLocaleString()}円をチャージしました！（残高: ${abilityGachaState.gachaYen.toLocaleString()}円）`;
-renderAbilityGachaModal(note, true);
-return abilityGachaState.gachaYen;
-}
 function loadAbilityGachaState() {
 abilityGachaState = {
 tickets: 5,
@@ -17343,7 +17269,6 @@ const gachaYenBal = getGachaYenBalance();
 statusBar.innerHTML = `
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="px-2 py-1 rounded-lg bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] font-black tabular-nums">💴 ${gachaYenBal.toLocaleString()}円</span>
-                        <button type="button" onclick="chargeGachaYen(1000)" class="px-2 py-1 rounded-lg bg-[#fce7f3] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] font-black text-[10px] cursor-pointer">+1,000円</button>
                         <span class="px-2 py-1 rounded-lg bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] font-black tabular-nums">🎫 能力券 ${tickets}枚</span>
                         <span class="px-2 py-1 rounded-lg bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] font-black tabular-nums">👑 (王/黒)券 ${kingTickets}枚</span>
                         <span class="px-2 py-1 rounded-lg bg-[#fff8fb] border border-[#f71b78]/60 text-[#9d174d] font-black tabular-nums">🟡 (金/金)券 ${goldTickets}枚</span>
@@ -19215,7 +19140,7 @@ return `<div class="p-2 rounded-xl bg-[#f5f4f0] border border-[#f71b78]/60 space
                                         <button type="button" onclick="closeTournamentModal(); openSkinModal('player');" class="px-1.5 py-0.5 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">👤スキル</button>
                                         <button type="button" onclick="closeTournamentModal(); openSkinModal('king');" class="px-1.5 py-0.5 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">👑王</button>
                                         <button type="button" onclick="closeTournamentModal(); openSkinModal('gold');" class="px-1.5 py-0.5 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">🟡金</button>
-                                        <button type="button" onclick="closeTournamentModal(); openSkinModal('decks');" class="px-1.5 py-0.5 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">🧬3デッキ管理</button>
+                                        <button type="button" onclick="closeTournamentModal(); openSkinModal('decks');" class="px-1.5 py-0.5 rounded bg-[#fff8fb] hover:bg-[#db1468] border border-[#f71b78]/60 text-[#9d174d] text-[9px] font-black cursor-pointer">🧬大会用ラインナップ</button>
                                     </div>
                                 </div>
                             </div>`;
@@ -19282,7 +19207,7 @@ return `<div class="p-2.5 rounded-xl bg-[#f5f4f0] border ${isTopBan ? 'border-ro
                                 ${recBadge}
                             </div>
                             <div class="text-[10px] text-[#14181f]">公開スカウト：👤プレイヤースキル:❓非公開 ／ 👑王:❓非公開・左金:❓非公開・右金:❓非公開（戦型のみ公開）</div>
-                            <div class="text-[9px] text-[#9d174d]">🔍 あなたのマイデッキ①〜③に対する戦型脅威度：<strong>${threat.oppExpectedWinRate}%</strong>（相手の能力・スキルは非公開）</div>
+                            <div class="text-[9px] text-[#9d174d]">🔍 あなたの大会用デッキ①〜③に対する戦型脅威度：<strong>${threat.oppExpectedWinRate}%</strong>（相手の能力・スキルは非公開）</div>
                         </div>
                         <button type="button" onclick="banOpponentTournamentDeck(${idx})" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-[10px] cursor-pointer shrink-0">🚫 このデッキをBAN！</button>
                     </div>`;
@@ -19770,7 +19695,7 @@ const customRec = deckAnalyticsState.byDeckSlot.custom || { wins: 0, losses: 0 }
 const customTotal = customRec.wins + customRec.losses;
 const customWr = customTotal > 0 ? Math.round((customRec.wins / customTotal) * 100) : 0;
 const customRowHtml = `<div class="p-2 rounded-xl bg-[#f5f4f0] border border-[#f71b78]/60 flex items-center justify-between gap-2 text-[10px]">
-                        <span class="font-black text-[#9d174d]">⚡ カスタム編成（マイデッキ未登録・BO1直出陣）</span>
+                        <span class="font-black text-[#9d174d]">⚡ カスタム編成（大会用デッキ未登録・BO1直出陣）</span>
                         <span class="px-2 py-0.5 rounded bg-[#f5f4f0] border border-[#f71b78]/60 text-[#9d174d] font-black tabular-nums">${customTotal > 0 ? `勝率 ${customWr}% (${customRec.wins}勝${customRec.losses}敗)` : '未出陣'}</span>
                     </div>`;
 return `<div class="p-3 rounded-xl bg-gradient-to-br from-[#fff8fb] via-[#f5f4f0] to-[#fce7f3] border border-[#f71b78]/60 space-y-1.5">
@@ -19785,7 +19710,7 @@ return `<div class="p-3 rounded-xl bg-gradient-to-br from-[#fff8fb] via-[#f5f4f0
                         </div>
                     </div>
                     <div class="space-y-1.5">
-                        <div class="font-black text-[#9d174d] text-xs">🧬 マイ戦術デッキ①〜③ ＆ カスタム直出陣 勝率トラッカー</div>
+                        <div class="font-black text-[#9d174d] text-xs">🧬 大会用デッキ①〜③ ＆ カスタム直出陣 勝率トラッカー</div>
                         ${deckRows}
                         ${customRowHtml}
                     </div>`;
@@ -23205,7 +23130,7 @@ if (inp) inp.value = code;
 const st = document.getElementById('deck-code-status-msg');
 const showOk = () => {
 if (st) {
-st.innerText = `✅ マイデッキ${slotIdx + 1}のコードをコピーしました！（${code}）`;
+st.innerText = `✅ 大会用デッキ${slotIdx + 1}のコードをコピーしました！（${code}）`;
 st.className = 'text-[9px] font-bold text-[#9d174d]';
 st.classList.remove('hidden');
 }
@@ -26432,6 +26357,228 @@ st.classList.remove('hidden');
 return 0;
 }
 }
+// 棋譜のスナップショット専用。対局中の盤、乱数、装備、AI の状態には触れない。
+function buildKifuReview(item) {
+    const frames = item?.replayFrames, side = item?.mySide;
+    if (!Array.isArray(frames) || !['sente', 'gote'].includes(side)) return [];
+    const other = side === 'sente' ? 'gote' : 'sente';
+    const pos = (r,c) => `${9-c}${'一二三四五六七八九'[r]}`;
+    const valid = frame => {
+        if (!_isValidKifuFrameV3438(frame)) return false;
+        const cells = frame.board.flat();
+        return cells.length === 81 && cells.every(p => p === null ||
+            (p && _isOwnPieceKeyV3464(p.type) && [side, other].includes(p.player))) &&
+            [side, other].every(s => cells.filter(p => p?.type === 'K' && p.player === s).length === 1);
+    };
+    const candidates = [];
+    for (let i = 0; i + 1 < frames.length; i++) {
+        const f = frames[i], next = frames[i+1];
+        if (f?.turn !== side || !valid(f) || !valid(next)) continue;
+        const move = extractKifuMovesFromReplayFrames([f,next])[0];
+        if (!move || f.board[move.toR][move.toC]?.player === side) continue;
+        const result = next.board[move.toR][move.toC].type;
+        const evolved = !move.isDrop && result !== move.pieceType;
+        const swing = Number.isFinite(f.evalScore) && Number.isFinite(next.evalScore)
+            ? (f.evalScore - next.evalScore) * (side === 'sente' ? 1 : -1) : 0;
+        const priority = Math.max(0,swing) + (evolved ? 400 : 0);
+        candidates.push({f, next, move, result, evolved, priority, i});
+    }
+
+    // 3択の中で正解が必ず一つになるよう、同点の候補は使わない。
+    const questions = [], seen = new Set();
+    const choose = (kind, prompt, choices, explain) => {
+        const ordered = choices.slice().sort((a,b) => b.value - a.value);
+        const best = ordered[0];
+        if (!best?.value) return;
+        const lower = ordered.filter(x => x.value < best.value);
+        if (lower.length < 2) return;
+        const second = lower[0], third = lower.find(x => x !== second && x.actual) || lower[1];
+        return {kind, prompt, choices:[best, second, third], correct:best, explain:explain(best)};
+    };
+    function openLine(b, moves) {
+        for (const type of ['B','R','L']) {
+            for (let r=0; r<9; r++) for (let c=0; c<9; c++) {
+                const piece = b[r][c];
+                if (piece?.player !== side || piece.type !== type) continue;
+                const start = getRawMovesForBoard(r,c,piece,b,true).length;
+                const choices = [];
+                for (const m of moves) {
+                    if (m.fromR === r && m.fromC === c) continue;
+                    const after = b.map(row => row.slice());
+                    after[m.toR][m.toC] = after[m.fromR][m.fromC];
+                    after[m.fromR][m.fromC] = null;
+                    const targets = getRawMovesForBoard(r,c,piece,after,true);
+                    choices.push({...m, targets, value:+(targets.length > start)});
+                }
+                const name = pos(r,c) + PIECES[type].name;
+                const q = choose('line', htL({ja:`${name}の利きを広げる一手は？`,en:`What opens the line of ${name}?`}),
+                    choices, x => htL({ja:`${name}の通り道が開き、利きが${start}マスから${x.targets.length}マスに増えます。`,en:`${name} now reaches ${x.targets.length} squares, up from ${start}.`}));
+                if (q) return q;
+            }
+        }
+    }
+    for (const {f,next,move,result,evolved,i} of candidates.sort((a,b) => b.priority - a.priority).slice(0,32)) {
+        if (seen.has(move.posKey)) continue;
+        seen.add(move.posKey);
+        const {toR, toC, fromR, fromC} = move;
+        const played = (move.isDrop ? htL({ja:'持ち駒',en:'Hand'}) : pos(fromR,fromC)) +
+            PIECES[move.pieceType].name + ' → ' + pos(toR,toC) + (evolved ? PIECES[result].name : '');
+        let q;
+        if (evolved) {
+            // 実戦の進化先を含め、進化後の利きだけを比較する。出現確率は問わない。
+            const forms = [...new Set([result,'S','G','N','L','B','R','pB','pR'])]
+                .filter(type => type !== move.pieceType && !isDeadEndPlacementV2652(type,side,toR))
+                .map(type => {
+                    const targets = getRawMovesForBoard(toR,toC,{player:side,type},next.board,true);
+                    return {label:PIECES[type].name, actual:type === result, targets, toR, toC};
+                });
+            const square = pos(toR,toC);
+            for (const target of ['K','pR','pB','R','B','G','S']) {
+                const t = PIECES[target].name;
+                q = choose('evolution', htL({ja:`${square}の「？」がどの駒なら、相手の${t}に利く？`,en:`Which piece at ${square} attacks an enemy ${t}?`}),
+                    forms.map(x => ({...x, value:+x.targets.some(p => next.board[p.r][p.c]?.type === target)})),
+                    x => {
+                        const p = x.targets.find(p => next.board[p.r][p.c]?.type === target);
+                        return htL({ja:`${x.label}なら${pos(p.r,p.c)}の${t}に利きます。`,en:`${x.label} attacks ${t} at ${pos(p.r,p.c)}.`});
+                    });
+                if (q) break;
+            }
+        }
+        if (!q) {
+            const moves = [];
+            f.board.forEach((row,r) => row.forEach((piece,c) => {
+                if (piece?.player !== side) return;
+                for (const {r:y,c:x} of getRawMovesForBoard(r,c,piece,f.board,true)) {
+                    const captured = f.board[y][x];
+                    if (captured?.type === 'K' || isDeadEndPlacementV2652(piece.type,side,y)) continue;
+                    const after = f.board.map(line => line.slice());
+                    after[r][c] = null;
+                    after[y][x] = piece;
+                    if (isCheckForBoard(side,after)) continue;
+                    moves.push({
+                        label:`${pos(r,c)}${PIECES[piece.type].name} → ${pos(y,x)}`,
+                        fromR:r, fromC:c, toR:y, toC:x,
+                        actual:r === fromR && c === fromC && y === toR && x === toC,
+                        check:isCheckForBoard(other,after), captured:captured && PIECES[captured.type].name,
+                        safe:!isSquareAttackedForBoardV3354(y,x,other,after),
+                        targets:getRawMovesForBoard(y,x,piece,after,true)
+                    });
+                }
+            }));
+            moves.sort((a,b) => Number(b.actual)-Number(a.actual) || Number(!!b.captured)-Number(!!a.captured));
+            q = choose('check', htL({ja:'この中で王手になる一手は？',en:'Which move gives check?'}),
+                moves.map(x => ({...x,value:+x.check})), () => htL({ja:'移動後、味方の駒の利きが相手の王に届きます。',en:'The move brings the opposing king under attack.'})) ||
+                choose('capture', htL({ja:'相手の利きに入らずに駒を取れるのは？',en:'Which move captures on an undefended square?'}),
+                moves.map(x => ({...x,value:+(!!x.captured && x.safe)})), x => htL({ja:`${pos(x.toR,x.toC)}の${x.captured}を取り、そのマスには相手の利きがありません。`,en:`Captures ${x.captured} on an unattacked square.`})) ||
+                openLine(f.board,moves) ||
+                choose('reach',htL({ja:'移動後の駒の利きが一番広い手は？',en:'Which moved piece has the most destinations immediately afterwards?'}),
+                moves.map(x => ({...x,value:x.targets.length})), x => htL({ja:`味方の駒がいるマスを除き、${x.targets.length}マスに利きます。`,en:`The moved piece reaches ${x.targets.length} squares, excluding friendly pieces.`}));
+        }
+        if (!q) continue;
+        const step = Number.isSafeInteger(f.moveCount) && f.moveCount >= 0 ? f.moveCount + 1 : i+1;
+        questions.push({...q, side, step, played, board:q.kind === 'evolution' ? next.board : f.board});
+        if (questions.length >= 5 && new Set(questions.map(x => x.kind)).size === 5) break;
+    }
+    // 形勢を落とした手を優先しつつ、同じ種類の設問が続くのを避ける。
+    const types = new Set(), first = [], rest = [];
+    for (const q of questions) {
+        (types.has(q.kind) ? rest : first).push(q);
+        types.add(q.kind);
+    }
+    return first.concat(rest).slice(0,5);
+}
+
+function reviewBoardHTML(q, selected = null, reveal = false) {
+    const order = [0,1,2,3,4,5,6,7,8];
+    if (q.side === 'gote') order.reverse();
+    const file = c => `<small>${9-c}</small>`;
+    const cells = order.map(r => order.map(c => {
+        const piece = q.board[r][c];
+        const dest = selected?.toR === r && selected?.toC === c;
+        const origin = selected?.fromR === r && selected?.fromC === c;
+        const hidden = q.kind === 'evolution' && q.correct.toR === r && q.correct.toC === c;
+        let glyph = hidden ? (reveal ? q.correct.label : '？') : piece ? PIECES[piece.type].name : '';
+        if (reveal && q.kind !== 'evolution') {
+            if (origin) glyph = '';
+            if (dest) glyph = PIECES[q.board[selected.fromR][selected.fromC].type].name;
+        }
+        const attacked = reveal && selected.targets.some(p => p.r === r && p.c === c);
+        return `<span class="${hidden || dest ? 'to' : origin ? 'from' : attacked ? 'attacked' : ''}"><b class="${piece && piece.player !== q.side && !(dest && reveal) ? 'enemy' : ''}">${glyph}</b></span>`;
+    }).join('') + `<small>${'一二三四五六七八九'[r]}</small>`).join('');
+    return order.map(file).join('') + '<small></small>' + cells;
+}
+
+function startKifuReview(index) {
+    if (isGameActive) return;
+    const dialog = document.getElementById('kifu-review');
+    const content = document.getElementById('review-content');
+    const questions = buildKifuReview(playerKifuLibrary[index]);
+    let number = 0, score = 0;
+    dialog.querySelector('h3').textContent = htL({ja:'自分の棋譜から復習',en:'Review your game'});
+    dialog.showModal();
+    if (!questions.length) {
+        content.textContent = htL({ja:'この棋譜には出題できる自分の手番がありません。別の対局を選んでください。',en:'No suitable positions. Choose another game.'});
+        return;
+    }
+    function renderQuestion() {
+        const q = questions[number];
+        const choices = q.choices.slice();
+        // 進化抽選など本対局で利用する乱数列を変えない。
+        const random = crypto.getRandomValues(new Uint32Array(2));
+        for (let n = 2; n > 0; --n) {
+            const j = random[n-1] % (n+1);
+            [choices[n], choices[j]] = [choices[j], choices[n]];
+        }
+        const turnLabel = q.side === 'sente' ? htL({ja:'▲先手',en:'▲ Black'}) : htL({ja:'▽後手',en:'▽ White'});
+        content.innerHTML = `<div class="review-meta"><span>${number+1} / ${questions.length}</span> ${turnLabel} · ${htL({ja:`${q.step}手目`,en:`Move ${q.step}`})}</div>
+            <h4>${q.prompt}</h4>
+            <p>${q.kind === 'evolution' ? htL({ja:'実戦の進化後の盤面で、仮の姿の利きを比較します。',en:'Compare possible pieces on the post-evolution board.'}) : htL({ja:'盤上の駒の基本の動きで比較します。能力・進化・駒打ちは除きます。',en:'Basic board moves only. No abilities, evolution or drops.'})}</p>
+            <div class="review-board">${reviewBoardHTML(q)}</div>
+            <div class="review-choices">${choices.map((x,i) => `<button type="button"><small>${'ABC'[i]}</small>${x.label}</button>`).join('')}</div>
+            <div class="review-feedback" aria-live="polite"></div>`;
+        dialog.querySelector('header button').focus({preventScroll:true});
+        dialog.scrollTop = 0;
+        const grid = content.querySelector('.review-board');
+        const buttons = content.querySelectorAll('.review-choices button');
+        const feedback = content.querySelector('.review-feedback');
+        let answered = false;
+        buttons.forEach((button,idx) => {
+            const selected = choices[idx];
+            button.onfocus = button.onpointerenter = () => {
+                if (!answered) grid.innerHTML = reviewBoardHTML(q,selected);
+            };
+            button.onclick = () => {
+                if (answered) return;
+                answered = true;
+                const correct = selected === q.correct;
+                if (correct) score++;
+                buttons.forEach((b,i) => {
+                    b.disabled = true;
+                    if (choices[i] === q.correct) b.className = 'right';
+                    else if (b === button) b.className = 'wrong';
+                });
+                grid.innerHTML = reviewBoardHTML(q,q.correct,true);
+                const last = number + 1 === questions.length;
+                const outcome = correct ? htL({ja:'正解！',en:'Correct!'}) : htL({ja:'惜しい！ 正解は',en:'Answer'});
+                const real = htL({ja:'実戦の一手',en:'Played'});
+                const points = htL({ja:`${questions.length}問中 ${score}問正解`,en:`Score ${score} / ${questions.length}`});
+                const next = last ? htL({ja:'もう一度',en:'Try again'}) : htL({ja:'次の問題へ',en:'Next'});
+                feedback.innerHTML = `<strong>${outcome} ${q.correct.label}</strong> ${q.explain}
+                    <div>${real}　${q.played}</div>
+                    ${last ? `<strong>${points}</strong>` : ''}<button type="button">${next}</button>`;
+                const advance = feedback.querySelector('button');
+                advance.onclick = () => {
+                    if (last) { number = 0; score = 0; }
+                    else number++;
+                    renderQuestion();
+                };
+                advance.focus({preventScroll:true});
+                advance.scrollIntoView({block:'nearest'});
+            };
+        });
+    }
+    renderQuestion();
+}
 function openKifuLibraryModal() {
 renderKifuLibraryModal();
 const m = document.getElementById('kifu-library-modal');
@@ -26469,7 +26616,7 @@ return true;
 const listHtml = filteredList.length === 0
 ? `<div class="p-4 rounded-xl bg-[#f5f4f0] border border-[#14181f]/25 text-center space-y-1.5 text-[#14181f]/75">
                     <div class="text-base">📭 ${totalSaved === 0 ? 'まだ保存された対局棋譜がありません' : '条件に一致する棋譜がありません'}</div>
-                    <p class="text-[10px] leading-relaxed">CPU練習・レート戦・大会を1局終えると自動で棋譜がここに保存されます。<br>保存した棋譜を開くと、任意の局面で「👑 最強AI(Lv.10)ならどう打つか」を比較検討できます！</p>
+                    <p class="text-[10px] leading-relaxed">CPU練習・レート戦・大会を1局終えると自動で棋譜がここに保存されます。<br>「復習問題」で自分の手番に挑戦できます。リプレイでは任意の局面で「👑 最強AI(Lv.10)ならどう打つか」を比較検討できます！</p>
                 </div>`
 : filteredList.map(item => {
 const resBadge = item.result === 'win'
@@ -26490,6 +26637,7 @@ return `<div class="p-2.5 rounded-xl bg-[#f5f4f0] border ${item.pinned ? 'border
                         <div class="text-[9px] text-[#14181f]/75">手番:${item.mySide === 'sente' ? '▲先手' : '▽後手'} ｜ ⛩️自分:${escapeKifuHtml(item.myOmikuji)}${item.myDeckSummary ? ` ｜ ${escapeKifuHtml(item.myDeckSummary)}` : ''}</div>
                         ${item.memo ? `<div class="px-2 py-1 rounded bg-[#fff8fb] border border-[#f71b78]/60 text-[10px] text-[#9d174d]">📝 メモ：${escapeKifuHtml(item.memo)}</div>` : ''}
                         <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                            ${!isGameActive && Array.isArray(item.replayFrames) && item.replayFrames.length >= 2 ? `<button type="button" class="review-launch" data-i18n-skip="1" onclick="startKifuReview(${playerKifuLibrary.indexOf(item)})">🧩 ${htL({ja:'復習問題',en:'Practice quiz','zh-CN':'复习题','zh-TW':'複習題',ko:'복습 문제',es:'Repaso'})}</button>` : ''}
                             ${item.replayFrames?.length >= 2 ? `<button type="button" onclick="replaySavedPlayerKifu('${item.id}', true)" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#f71b78] to-[#db2777] hover:from-[#f71b78] hover:to-[#db2777] text-[#14181f] text-[10px] font-black cursor-pointer shadow">👑 最強AI検討リプレイ</button>` : ''}
                             ${item.replayFrames?.length >= 2 ? `<button type="button" onclick="replaySavedPlayerKifu('${item.id}', false)" class="px-2 py-1 rounded-lg bg-[#f71b78] hover:bg-[#db1468] border border-[#f71b78]/60 text-white text-[10px] font-black cursor-pointer">🎬 リプレイ</button>` : ''}
                             ${item.replayFrames?.length >= 2 ? `<button type="button" onclick="openSavedKifuInTrainEditor('${item.id}')" class="px-2 py-1 rounded-lg bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#f71b78]/60 text-[#9d174d] text-[10px] font-bold cursor-pointer" title="この棋譜の転換点・重要局面を自由配置エディタで開いて研究">🛠️ 研究</button>` : ''}
@@ -28592,6 +28740,7 @@ document.getElementById('reroll-modal')?.classList.add('hidden');
 }
 let _lastResultModalGenV3451 = -1;
 function showResultModal(title, reason, allowRematch, rateInfo = null) {
+document.getElementById('game-options')?.close();
 if (typeof hidePromotionModal === 'function') hidePromotionModal();
 const safeTitle = (title === null || title === undefined) ? '対局終了' : (String(title).trim() || '対局終了');
 let safeReason = (reason === null || reason === undefined) ? '' : String(reason);
@@ -29044,6 +29193,8 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 window.addEventListener('resize', () => syncPcOneScreenViewportFit());
 }
 const showScreen = (targetId) => {
+document.getElementById('game-options')?.close();
+document.getElementById('kifu-review')?.close();
 ['start-screen', 'menu-screen', 'ranked-screen', 'practice-screen', 'online-screen', 'train-screen', 'game-screen'].forEach(id => {
 document.getElementById(id)?.classList.toggle('hidden', id !== targetId);
 });
@@ -62311,16 +62462,6 @@ return _origTokenDraw.call(this, safeRole, safeCount);
 };
 window.drawRoleTokenGachaTicket.__v2672Wrapped = true;
 }
-if (typeof chargeGachaYen === 'function' && !chargeGachaYen.__v2672Wrapped) {
-const _origCharge = chargeGachaYen;
-window.chargeGachaYen = function safeChargeGachaYen(amount) {
-const raw = Number(amount);
-if (!Number.isFinite(raw) || raw <= 0) return (typeof getGachaYenBalance === 'function') ? getGachaYenBalance() : 0;
-const clamped = Math.min(10000000, Math.floor(raw));
-return _origCharge.call(this, clamped);
-};
-window.chargeGachaYen.__v2672Wrapped = true;
-}
 window.__RANEVO_GACHA_HARDENING_V2672 = {
 version: 'v3347.0',
 atomicRollback: true,
@@ -63164,7 +63305,7 @@ err_json: 'JSON形式が不正です。',
 err_invalid_app: 'RanEvoShogiの有効なセーブデータではありません。',
 err_checksum: 'データ破損を検知しました（チェックサム不一致）。',
 err_storage: '保存容量エラーまたはストレージ書込失敗（ロールバック済）: {msg}',
-deck_title: '🗂️ マイデッキプリセット（勝率記録）',
+deck_title: '🗂️ マイデッキ（5枠）',
 deck_desc: '王・金・プレイヤー能力の現在編成を最大5枠保存し、ワンタップ切替＆編成別勝率を記録します。',
 deck_name_ph: '名前を入力',
 deck_active: '使用中',
@@ -63382,13 +63523,17 @@ return s;
 }
 function _syncV3394FooterAndModalsI18n() {
 try {
-const deckBtn = document.getElementById('btn-v3374-deck-presets');
-if (deckBtn) { deckBtn.setAttribute('data-i18n-skip', '1'); deckBtn.textContent = _tV3394('btn_deck'); }
+const options = document.getElementById('game-options');
+if (options) {
+    options.querySelector('h3').textContent = htL({ja:'対局メニュー',en:'Game menu','zh-CN':'对局菜单','zh-TW':'對局選單',ko:'대국 메뉴',es:'Menú de partida'});
+    options.querySelector('p').textContent = htL({ja:'対局中はメニューを開いても時計が進みます。',en:'The clock keeps running while this menu is open.'});
+    options.querySelector('#btn-leave-game').textContent = htL({ja:'対局を退出',en:'Leave game','zh-CN':'退出对局','zh-TW':'退出對局',ko:'대국 나가기',es:'Salir'});
+}
 const saveBtn = document.getElementById('btn-v3374-save-transfer');
 if (saveBtn) { saveBtn.setAttribute('data-i18n-skip', '1'); saveBtn.textContent = _tV3394('btn_save'); }
 const sm = document.getElementById('v3373-save-transfer-modal');
 if (sm && typeof window._syncSaveTransferModalTextsV3394 === 'function') window._syncSaveTransferModalTextsV3394();
-const dm = document.getElementById('v3373-deck-presets-modal');
+const dm = document.getElementById('my-decks');
 if (dm && typeof window._syncDeckPresetsModalTextsV3394 === 'function') window._syncDeckPresetsModalTextsV3394();
 } catch (_) {}
 }
@@ -63616,8 +63761,40 @@ return { activeSlot: _clampDeckSlotV3441(parsed.activeSlot), slots };
 return fallback;
 }
 function _saveDeckPresetStore(store) {
-try { localStorage.setItem(DECK_PRESET_KEY, JSON.stringify(store)); } catch (_) {}
+try { localStorage.setItem(DECK_PRESET_KEY, JSON.stringify(store)); return true; } catch (_) { return false; }
 }
+function matchesCurrentDeck(slot) {
+return !!slot?.savedAt && slot.playerAbility === equippedPlayerAbility &&
+    ['K', 'G_L', 'G_R'].every(key => (slot.pieceAbilities?.[key] || 'none') === (pieceCustomAbilities[key] || 'none'));
+}
+window.savedDeckOptions = function() {
+return _loadDeckPresetStore().slots.map((slot, idx) => slot.savedAt
+    ? `<option value="${idx}">${idx + 1} · ${_escDeckHtmlV3441(slot.name || _tV3394('deck_slot', {n:idx+1}))}</option>` : '').join('');
+};
+window.useSavedDeckInLineup = function(idx, value) {
+if (!Number.isInteger(idx) || idx < 0 || idx >= 3 || !/^[0-4]$/.test(String(value))) return false;
+const slot = _loadDeckPresetStore().slots[Number(value)];
+if (!slot?.savedAt || !Object.hasOwn(PIECE_SKINS_DEF, slot.playerAbility)) return false;
+const pieceAbilities = {};
+for (const key of ['K', 'G_L', 'G_R']) {
+    const id = migrateLegacyPieceAbilityId(key, slot.pieceAbilities?.[key] || 'none');
+    if (id !== 'none' && !isPieceAbilitySlotAllowed(key, id)) return false;
+    pieceAbilities[key] = id;
+}
+const previous = tacticalDeckSlots[idx];
+tacticalDeckSlots[idx] = {
+    slot: idx + 1, name: generateTacticalDeckAutoName(slot.playerAbility, pieceAbilities),
+    playerAbility: slot.playerAbility, pieceAbilities
+};
+if (!saveTacticalDecks()) {
+    tacticalDeckSlots[idx] = previous;
+    showUiActionToast(htL({ja:'大会用の編成を保存できませんでした。',en:'Could not save the lineup.'}), 'amber');
+    renderSkinModal3LayerSummary();
+    return false;
+}
+renderSkinModal3LayerSummary();
+return true;
+};
 window.saveCurrentToDeckPresetV3373 = function saveCurrentToDeckPresetV3373(slotIdx, customName) {
 const store = _loadDeckPresetStore();
 const idx = _clampDeckSlotV3441(slotIdx);
@@ -63628,7 +63805,7 @@ store.slots[idx].pieceAbilities = curPieces;
 if (typeof customName === 'string') store.slots[idx].name = customName.trim().slice(0, 20);
 store.slots[idx].savedAt = Date.now();
 store.activeSlot = idx;
-_saveDeckPresetStore(store);
+if (!_saveDeckPresetStore(store)) return null;
 return store.slots[idx];
 };
 window.applyDeckPresetV3373 = function applyDeckPresetV3373(slotIdx) {
@@ -63659,7 +63836,7 @@ return { ok: true, slot };
 window.recordDeckPresetMatchResultV3373 = function recordDeckPresetMatchResultV3373(outcome) {
 const store = _loadDeckPresetStore();
 const slot = store.slots[_clampDeckSlotV3441(store.activeSlot)];
-if (!slot) return null;
+if (!matchesCurrentDeck(slot)) return null;
 if (outcome === 'win') slot.wins = _safeDeckIntV3441(slot.wins) + 1;
 else if (outcome === 'lose') slot.losses = _safeDeckIntV3441(slot.losses) + 1;
 else if (outcome === 'draw') slot.draws = _safeDeckIntV3441(slot.draws) + 1;
@@ -63679,27 +63856,7 @@ const dEl = document.getElementById('v3373-deck-desc');
 if (dEl) dEl.textContent = _tV3394('deck_desc');
 if (typeof window._renderDeckPresetListV3394 === 'function') window._renderDeckPresetListV3394();
 };
-window.openDeckPresetsModalV3373 = function openDeckPresetsModalV3373() {
-let modal = document.getElementById('v3373-deck-presets-modal');
-if (!modal) {
-modal = document.createElement('div');
-modal.id = 'v3373-deck-presets-modal';
-modal.className = 'v3373-modal-backdrop hidden';
-modal.setAttribute('data-i18n-skip', '1');
-modal.innerHTML = `
-        <div class="v3373-modal-box space-y-3" data-i18n-skip="1">
-          <div class="flex items-center justify-between">
-            <h3 id="v3373-deck-title" class="text-base font-black text-[#14181f]"></h3>
-            <button type="button" onclick="document.getElementById('v3373-deck-presets-modal')?.classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-black/15 text-xs font-bold">✕</button>
-          </div>
-          <p id="v3373-deck-desc" class="text-[11px] text-[#475569]"></p>
-          <div id="v3373-deck-preset-list" class="space-y-2"></div>
-          <div id="v3373-deck-preset-msg" class="text-[11px] font-bold text-[#9d174d]"></div>
-        </div>`;
-document.body.appendChild(modal);
-modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
-}
-const renderList = () => {
+window._renderDeckPresetListV3394 = function renderList() {
 const store = _loadDeckPresetStore();
 const box = document.getElementById('v3373-deck-preset-list');
 if (!box) return;
@@ -63708,22 +63865,27 @@ const abLbl = _tV3394('deck_ability_lbl');
 const saveBtnTxt = _tV3394('deck_save_btn');
 const loadBtnTxt = _tV3394('deck_load_btn');
 box.innerHTML = store.slots.map((s, idx) => {
-const isAct = store.activeSlot === idx;
+const isAct = store.activeSlot === idx && matchesCurrentDeck(s);
 const wr = window.getDeckPresetWinRateV3373(s);
 const dPart = s.draws ? _tV3394('deck_draw_part', { d: s.draws }) : '';
 const rec = _tV3394('deck_rec', { w: s.wins || 0, l: s.losses || 0, dPart, wr });
-const pName = s.savedAt ? (s.playerAbility || 'default') : _tV3394('deck_unsaved');
+const pName = s.savedAt ? (PIECE_SKINS_DEF[s.playerAbility]?.shortName || s.playerAbility || 'default') : _tV3394('deck_unsaved');
+const pieces = ['K','G_L','G_R'].map(key => {
+    const id = migrateLegacyPieceAbilityId(key, s.pieceAbilities?.[key] || 'none');
+    return PIECE_ABILITIES_DEF[id]?.shortName || '–';
+});
 const badgeTxt = isAct ? _tV3394('deck_active') : _tV3394('deck_slot', { n: idx + 1 });
 return `
           <div class="bg-white rounded-xl p-2.5 border ${isAct ? 'border-[#f71b78] ring-2 ring-[#f71b78]/20' : 'border-black/10'} space-y-1.5" data-i18n-skip="1">
             <div class="flex items-center justify-between gap-2">
-              <input data-preset-name="${idx}" value="${_escDeckHtmlV3441(s.name || '')}" placeholder="${phEsc}" maxlength="20" class="text-xs font-black text-[#14181f] placeholder:text-[#94a3b8] placeholder:font-normal bg-transparent border-b border-dashed border-black/20 focus:outline-none w-36" />
+              <input aria-label="${_tV3394('deck_slot', { n: idx+1 })}" data-preset-name="${idx}" value="${_escDeckHtmlV3441(s.name || '')}" placeholder="${phEsc}" maxlength="20" class="text-xs font-black text-[#14181f] placeholder:text-[#94a3b8] placeholder:font-normal bg-transparent border-b border-dashed border-black/20 focus:outline-none w-36" />
 <span class="v3373-badge">${badgeTxt}</span>
 </div>
 <div class="text-[10px] text-[#475569] flex items-center justify-between">
 <span>${abLbl} <b>${_escDeckHtmlV3441(pName)}</b></span>
 <span class="font-bold text-[#0f172a]">${rec}</span>
 </div>
+${s.savedAt ? `<div class="text-[10px] text-[#475569]">👑 ${_escDeckHtmlV3441(pieces[0])}　🟡 ${_escDeckHtmlV3441(pieces.slice(1).join(' ／ '))}</div>` : ''}
 <div class="flex gap-1.5 pt-0.5">
 <button type="button" data-preset-save="${idx}" class="flex-1 py-1 rounded-lg bg-[#14181f] text-white text-[11px] font-black">${saveBtnTxt}</button>
 <button type="button" data-preset-load="${idx}" ${s.savedAt ? '' : 'disabled'} class="flex-1 py-1 rounded-lg ${s.savedAt ? 'bg-[#f71b78] text-white' : 'bg-gray-200 text-gray-400'} text-[11px] font-black">${loadBtnTxt}</button>
@@ -63736,8 +63898,14 @@ const i = Number(btn.getAttribute('data-preset-save'));
 const nm = box.querySelector(`[data-preset-name="${i}"]`)?.value || '';
 const saved = window.saveCurrentToDeckPresetV3373(i, nm);
 const msg = document.getElementById('v3373-deck-preset-msg');
+if (!saved) {
+    const err = htL({ja:'デッキを保存できませんでした。空き容量をご確認ください。',en:'Could not save the deck. Check storage.'});
+    if (msg) msg.textContent = err;
+    showUiActionToast(err, 'amber');
+    return;
+}
 if (msg) msg.textContent = _tV3394('deck_saved_msg', { name: saved.name || _tV3394('deck_slot', { n: i + 1 }) });
-renderList();
+renderSkinModal3LayerSummary();
 };
 });
 box.querySelectorAll('[data-preset-load]').forEach(btn => {
@@ -63746,13 +63914,11 @@ const i = Number(btn.getAttribute('data-preset-load'));
 const r = window.applyDeckPresetV3373(i);
 const msg = document.getElementById('v3373-deck-preset-msg');
 if (msg) msg.textContent = r.ok ? _tV3394('deck_loaded_msg', { name: r.slot.name || _tV3394('deck_slot', { n: i + 1 }) }) : _tV3394('deck_empty_msg');
-renderList();
+renderSkinModal3LayerSummary();
+updatePrematch3LayerDeckBars();
+updatePracticeSpecialPreview();
 };
 });
-};
-window._renderDeckPresetListV3394 = renderList;
-window._syncDeckPresetsModalTextsV3394();
-modal.classList.remove('hidden');
 };
 window.extractMatchHighlightsV3373 = function extractMatchHighlightsV3373(frames) {
 if (!Array.isArray(frames) || frames.length < 2) return { points: [], highlights: [] };
@@ -64000,13 +64166,6 @@ if (reportBtn && reportBtn.parentNode && !document.getElementById('v3374-footer-
 const grp = document.createElement('div');
 grp.id = 'v3374-footer-util-group';
 grp.className = 'flex items-center flex-wrap gap-1.5 shrink-0';
-const deckBtn = document.createElement('button');
-deckBtn.type = 'button';
-deckBtn.id = 'btn-v3374-deck-presets';
-deckBtn.onclick = () => window.openDeckPresetsModalV3373();
-deckBtn.className = 'touch-manipulation shrink-0 px-2.5 py-1 bg-white hover:bg-[#172554] hover:text-white border border-[#172554]/35 hover:border-[#172554] rounded-lg text-[10px] font-bold text-[#172554] cursor-pointer inline-flex items-center gap-1 transition-colors';
-deckBtn.setAttribute('data-i18n-skip', '1');
-deckBtn.textContent = _tV3394('btn_deck');
 const saveBtn = document.createElement('button');
 saveBtn.type = 'button';
 saveBtn.id = 'btn-v3374-save-transfer';
@@ -64015,7 +64174,6 @@ saveBtn.className = 'touch-manipulation shrink-0 px-2.5 py-1 bg-white hover:bg-[
 saveBtn.setAttribute('data-i18n-skip', '1');
 saveBtn.textContent = _tV3394('btn_save');
 reportBtn.parentNode.insertBefore(grp, reportBtn);
-grp.appendChild(deckBtn);
 grp.appendChild(saveBtn);
 grp.appendChild(reportBtn);
 }

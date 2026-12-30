@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+
+export async function testFeatures(guest, move, ready) {
+  const p = await guest('UI');
+  await p.setViewportSize({width:390,height:844});
+  const deckKey = 'ranevoshogi_deck_presets_v3373';
+  const original = await p.evaluate(key => {
+    const slots = Array(5).fill(null);
+    slots[1] = {savedAt:1234, name:'前の編成', playerAbility:'default', pieceAbilities:{}, wins:3, losses:2};
+    localStorage.setItem(key, JSON.stringify({activeSlot:1,slots}));
+    return tacticalDeckSlots;
+  }, deckKey);
+  await p.click('#btn-mag-idx-deck');
+  await p.waitForSelector('#my-decks');
+  assert.equal(await p.locator('[data-preset-save]').count(),5);
+  assert.equal(await p.locator('.lineup-choice').count(),3);
+  assert.equal(await p.inputValue('[data-preset-name="1"]'),'前の編成');
+  assert.match(await p.innerText('#my-decks'), /60%/);
+  await p.click('[onclick="applyRecommendedStandalonePreset(\'pre_blitz\')"]');
+  await p.fill('[data-preset-name="0"]','テスト<名前>');
+  await p.click('[data-preset-save="0"]');
+  assert.deepEqual(await p.evaluate(() => tacticalDeckSlots),original);
+  await p.click('[data-preset-load="1"]');
+  assert.deepEqual(await p.evaluate(key => {
+    const store = JSON.parse(localStorage.getItem(key));
+    return [store.activeSlot,store.slots[0].name,store.slots[1].wins];
+  }, deckKey),[1,'テスト<名前>',3]);
+  await p.selectOption('.lineup-choice','0');
+  const changed = await p.evaluate(() => tacticalDeckSlots);
+  assert.equal(changed[0].playerAbility,'lucky_star');
+  assert.equal(changed[0].pieceAbilities.K,'tok_k_03');
+  assert.equal(await p.evaluate(() => equippedPlayerAbility),'default');
+  assert.deepEqual(changed.slice(1),original.slice(1));
+  await p.evaluate(() => closeSkinModal());
+  console.log('PASS shared deck manager, named slots and tournament lineup');
+
+  await p.click('#btn-menu-open-report');
+  await p.fill('#report-detail-input','不具合の記録');
+  await p.click('#btn-report-submit');
+  assert.match(await p.innerText('#report-status-msg'),/この端末/);
+  assert.doesNotMatch(await p.innerText('#report-modal'),/送信|受付番号/);
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem(REPORT_STORAGE_KEY))[0].detail),'不具合の記録');
+  await p.fill('#report-detail-input','再試行');
+  assert.deepEqual(await p.evaluate(() => {
+    const save = Storage.prototype.setItem;
+    try {
+      Storage.prototype.setItem = () => { throw new Error('full'); };
+      return [submitBugOrCheatReport().ok,reportLogsList.length];
+    } finally { Storage.prototype.setItem = save; }
+  }),[false,1]);
+  assert.equal(await p.inputValue('#report-detail-input'),'再試行');
+  await p.evaluate(() => closeReportModal());
+  await p.click('#btn-mag-idx-gacha');
+  assert.equal(await p.evaluate(() => typeof chargeGachaYen),'undefined');
+  assert.equal(await p.getByText('+1,000円',{exact:true}).count(),0);
+  assert.equal(await p.evaluate(() => getGachaYenBalance()),1000);
+  await p.evaluate(() => closeAbilityGachaModal());
+  console.log('PASS device-only reports, storage failure, initial currency and no top-up');
+
+  await p.click('#btn-mag-hero-cpu');
+  assert.equal(await p.locator('#practice-3layer-deck-bar .deck-preview').count(),1);
+  assert.equal(await p.locator('#practice-3layer-deck-bar .lineup-choice').count(),0);
+  await p.selectOption('#practice-side-select','sente');
+  await p.click('[onclick="startNewGame()"]');
+  await ready(p,0);
+  assert.equal(await p.locator('#game-top-controls-bar button:visible').count(),5);
+  await p.click('#btn-game-options');
+  assert.equal(await p.isVisible('#btn-ai-hint'),true);
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#game-options',{state:'hidden'});
+  await p.click('#btn-game-options');
+  await p.click('#btn-game-report');
+  assert.equal(await p.isVisible('#report-modal'),true);
+  assert.equal(await p.isVisible('#game-options'),false);
+  await p.evaluate(() => closeReportModal());
+  await move(p,6,2,5,2);
+  await ready(p,2);
+  await p.click('#btn-game-options');
+  await p.click('#btn-resign');
+  await p.click('#btn-confirm-yes');
+  await p.waitForSelector('#result-modal');
+  await p.evaluate(() => returnToMenu());
+  await p.click('#btn-open-kifu-library');
+  const before = await p.evaluate(() => JSON.stringify(playerKifuLibrary));
+  const summary = await p.evaluate(() => {
+    const sample = playerKifuLibrary[0];
+    const fromPlay = buildKifuReview(sample);
+    const gote = buildKifuReview({...sample,mySide:'gote'});
+    const example = (type, r, c, y, x, result, victim = null) => {
+      const b = Array.from({length:9}, () => Array(9).fill(null));
+      b[8][4] = {type:'K',player:'sente'};
+      b[0][4] = {type:'K',player:'gote'};
+      b[r][c] = {type,player:'sente'};
+      if (victim) b[y][x] = {type:victim,player:'gote'};
+      const next = b.map(row => row.slice());
+      next[y][x] = {type:result,player:'sente'};
+      next[r][c] = null;
+      return [{turn:'sente',board:b},{turn:'gote',board:next}];
+    };
+    const frames = [
+      ...example('P',3,3,2,3,'N'),
+      ...example('R',5,3,5,4,'R'),
+      ...example('P',5,3,4,3,'P','G'),
+      ...example('P',5,1,4,1,'P'),
+      ...example('P',5,2,4,2,'P'),
+      ...example('P',5,5,4,5,'P')
+    ];
+    const review = buildKifuReview({mySide:'sente',replayFrames:frames});
+    const invalid = example('P',5,1,4,1,'P');
+    invalid[0].board[5][1].type = 'constructor';
+    return {
+      first:fromPlay[0].kind, best:fromPlay[0].correct.label, gote:gote[0]?.side,
+      kinds:review.map(q => q.kind), evolved:review.find(q => q.kind === 'evolution')?.correct.label,
+      oneAnswer:review.every(q => new Set(q.choices.map(x => x.label)).size === 3 &&
+        q.choices.filter(x => x.value === q.correct.value).length === 1),
+      malformed:buildKifuReview({mySide:'sente',replayFrames:[null,{},...invalid]}).length
+    };
+  });
+  assert.equal(summary.first,'line');
+  assert.equal(summary.best,'7七歩 → 7六');
+  assert.equal(summary.gote,'gote');
+  assert.equal(summary.kinds.length,5);
+  for (const kind of ['evolution','check','capture']) assert.ok(summary.kinds.includes(kind));
+  assert.equal(summary.evolved,'桂');
+  assert.equal(summary.oneAnswer,true);
+  assert.equal(summary.malformed,0);
+  console.log('PASS review positions for both sides, evolution, check, capture, invalid frames and five-question limit');
+  await p.click('.review-launch');
+  const answers = p.locator('#kifu-review .review-choices button');
+  assert.equal(await answers.count(),3);
+  await answers.filter({hasText:summary.best}).click();
+  assert.equal(await p.locator('.review-choices .right').count(),1);
+  assert.match(await p.innerText('.review-feedback'),/実戦の一手.*7七歩.*7六/);
+  assert.match(await p.innerText('.review-feedback'),/1問中 1問正解/);
+  await p.click('.review-feedback button');
+  assert.equal(await p.locator('.review-choices button:enabled').count(),3);
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#kifu-review',{state:'hidden'});
+  assert.equal(await p.isVisible('#kifu-library-modal'),true);
+  assert.equal(await p.evaluate(() => JSON.stringify(playerKifuLibrary)),before);
+  await p.close();
+  console.log('PASS compact controls and review of a real CPU game on mobile');
+
+  const ranked = await guest('ranked');
+  await ranked.click('#btn-mag-hero-ranked');
+  await ranked.click('#btn-start-ranked');
+  await ranked.waitForFunction(() => isGameActive && gameModeType === 'ranked_pvp' && rankedOpponent?.isBot);
+  assert.equal(await ranked.isVisible('#btn-undo-move'),false);
+  await ranked.click('#btn-game-options');
+  assert.equal(await ranked.isVisible('#btn-ai-hint'),false);
+  assert.equal(await ranked.isVisible('#ai-strength-select'),false);
+  await ranked.close();
+  console.log('PASS ranked CPU fallback when no player is available');
+}
