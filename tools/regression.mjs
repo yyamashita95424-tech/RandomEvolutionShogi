@@ -62,6 +62,7 @@ try {
       return route.abort();
     });
     await page.goto(origin);
+    await page.waitForFunction(() => typeof enterMenuFromStartScreen === 'function' && typeof window.Peer === 'function');
     await page.click('#btn-start-guest');
     await page.waitForSelector('#btn-mag-hero-cpu');
     return page;
