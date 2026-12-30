@@ -59,6 +59,11 @@ export function testRules(seed) {
     check(/^[A-Za-z0-9_-]{0,64}$/.test(id), 'room ID');
   }
   check(before === JSON.stringify({ board, komadai, turn, moveCount }), 'invalid input changed board');
+  const shared = decodePositionFromUrlParamV3350(encodePositionToUrlParamV3350(board, komadai, turn));
+  const layout = grid => grid.map(row => row.map(p => p && p.player + p.type));
+  check(shared.turn === turn && JSON.stringify(layout(shared.board)) === JSON.stringify(layout(board)), 'position URL');
+  recordReplayFrame('test');
+  const snapshot = replayFrames.at(-1);
   matchTokenState[mySide].nextGuaranteedSsr = true;
   const odds = calcExactPromotionOdds(pawn, 2, 2);
   check(Number(odds.ssrPct) === 100, 'guaranteed SSR odds');
@@ -66,5 +71,6 @@ export function testRules(seed) {
   board[6][2] = null;
   applyRandomPromotion(2, 2, true);
   check(['pB', 'pR'].includes(pawn.type) && pawn.evoCount === 1 && pawn.baseType === 'P', 'guaranteed SSR');
+  check(snapshot.board[6][2]?.type === 'P' && !snapshot.matchTokenState[mySide].nextGuaranteedSsr, 'replay snapshot');
   return Object.keys(HANDICAP_RULES).length;
 }

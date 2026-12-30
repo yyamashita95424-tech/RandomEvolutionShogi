@@ -29,7 +29,10 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   async function guest(label) {
     const page = await browser.newPage({ locale: 'ja-JP', serviceWorkers: 'block' });
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(30000);
+    page.on('console', m => {
+      if (m.type() === 'error') failures.push(label + ' ' + m.text().slice(0, 150));
+    });
     page.on('pageerror', e => {
       console.error(label, e);
       failures.push(label + ' ' + e.message);
@@ -39,6 +42,7 @@ try {
       const url = route.request().url();
       if (url.startsWith('http://127.0.0.1:' + port + '/')) return route.continue();
       if (url.startsWith(origin + '/')) return route.continue();
+      if (url.startsWith('https://fonts.googleapis.com/')) return route.fulfill({ contentType: 'text/css', body: '' });
       if (url === 'https://cdn.tailwindcss.com/') return route.fulfill({
         contentType: 'application/javascript',
         body: 'document.head.appendChild(document.createElement("style")).textContent=' + JSON.stringify(css)
@@ -100,17 +104,27 @@ try {
   await synced(0);
   assert.deepEqual(await Promise.all(players.map(p => p.evaluate(() => mySide))), ['sente', 'gote']);
   console.log('PASS PeerJS room and initial position');
-  await move(host, 6, 2, 5, 2);
+  const first = await state(host);
+  await guestPage.click('#board [data-r="2"][data-c="4"]');
+  await guestPage.click('#board [data-r="3"][data-c="4"]');
+  assert.deepEqual(await state(guestPage), first, 'cannot move out of turn');
+  await move(host, 6, 4, 5, 4);
   await synced(1);
-  await move(guestPage, 2, 6, 3, 6);
+  await move(guestPage, 2, 4, 3, 4);
   await synced(2);
-  console.log('PASS WebRTC moves both ways');
+  await move(host, 5, 4, 4, 4);
+  await synced(3);
+  await move(guestPage, 3, 4, 4, 4);
+  await synced(4);
+  assert.deepEqual((await state(host)).komadai.gote, ['P']);
+  console.log('PASS WebRTC moves both ways, turn enforcement and capture');
   await host.click('#btn-resign');
   await host.click('#btn-confirm-yes');
   await Promise.all(players.map(p => p.waitForSelector('#result-modal')));
   assert.match(await guestPage.innerText('#result-title'), /勝/);
   await guestPage.click('#btn-rematch');
   await synced(0);
+  assert.deepEqual(await state(guestPage), first, 'rematch resets board and hands');
   assert.deepEqual(await Promise.all(players.map(p => p.evaluate(() => mySide))), ['gote', 'sente']);
   console.log('PASS resignation and rematch');
   assert.deepEqual(failures, []);
@@ -122,7 +136,15 @@ try {
 
 async function ready(page, n) {
   await page.waitForFunction(expected => isGameActive && !isProcessingTurn &&
-    moveCount === expected && !isAnyPromotionFlowPending() && Date.now() >= blockNextClickUntil, n);
+    moveCount === expected && !isAnyPromotionFlowPending() && Date.now() >= blockNextClickUntil, n)
+    .catch(async err => {
+      const status = await page.evaluate(() => ({
+        active: isGameActive, turn, mySide, moveCount, isProcessingTurn,
+        ice: netConn?.peerConnection?.iceConnectionState,
+        lobby: document.querySelector('#online-status-text')?.innerText
+      }));
+      throw new Error('Expected move ' + n + ', got ' + JSON.stringify(status), { cause: err });
+    });
 }
 
 async function state(page) {
