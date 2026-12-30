@@ -80,6 +80,7 @@ export async function testFeatures(guest, move, ready) {
   await p.click('#btn-confirm-yes');
   await p.waitForSelector('#result-modal');
   await p.evaluate(() => returnToMenu());
+  assert.match(await p.innerText('#btn-open-kifu-library'),/棋譜・復習・AI検討/);
   await p.click('#btn-open-kifu-library');
   const before = await p.evaluate(() => JSON.stringify(playerKifuLibrary));
   const summary = await p.evaluate(() => {
