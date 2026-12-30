@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const bytes = readFileSync('index.html');
+if (bytes.includes(0)) throw Error('HTML 内の NUL 文字はブラウザで置換されます。\\x00 と記述してください');
 const html = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 const version = html.match(/<title>[^<]*\(v(\d+\.\d+)\)<\/title>/i)?.[1];
 if (!version) throw Error('タイトルからバージョンを取得できません');

@@ -4419,7 +4419,7 @@ body :is([role="dialog"], #ranked-screen, #menu-screen) :is(.bg-black, .bg-slate
 <!-- 上部フラットバー（スマホは左にv表示、右に6言語：JA / EN / 简中 / 繁中 / 한 / ES） -->
 <header class="w-full max-w-7xl mx-auto px-5 sm:px-10 pt-5 sm:pt-8 flex flex-wrap items-center justify-between gap-3">
 <div class="md:invisible text-sm font-semibold tracking-wider text-[#14181f]/80" translate="no">
-v3347.0 <span class="ml-2">#RanEvoShogi</span>
+v3467.0 <span class="ml-2">#RanEvoShogi</span>
 </div>
 <div id="language-switcher-bar" translate="no" role="group" aria-label="言語切替">
 <button type="button" id="lang-btn-ja" onclick="setGameLanguage('ja')" aria-pressed="true" aria-label="日本語">JA</button>
@@ -4493,7 +4493,7 @@ START ▶
 </main>
 <!-- 下部フラットフッター（PC左下：v1687.0 #RanEvoShogi） -->
 <footer class="hidden md:flex w-full max-w-7xl mx-auto px-10 pb-7 items-center justify-between text-sm font-semibold tracking-wider text-[#14181f]/80" translate="no">
-<div>v3347.0 <span class="ml-3">#RanEvoShogi</span></div>
+<div>v3467.0 <span class="ml-3">#RanEvoShogi</span></div>
 <div id="start-footer-progress" class="text-xs font-semibold tracking-wider text-[#14181f]/65"></div>
 </footer>
 </div>
@@ -4504,7 +4504,7 @@ START ▶
 <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 bg-[#f5f4f0] border border-pink-500/25">
 <div class="flex items-center gap-2 min-w-0" translate="no">
 <span class="font-black text-xs sm:text-sm text-[#14181f] tracking-wide truncate">Random Evolution Shogi</span>
-<span class="shrink-0 px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-[#9d174d] text-[10px] font-black">⛩️ v3347.0</span>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-[#9d174d] text-[10px] font-black">⛩️ v3467.0</span>
 </div>
 <button type="button" id="btn-back-start-screen" onclick="openStartScreen()" aria-label="スタート画面へ戻る（言語・ログイン切替）" title="スタート画面へ戻る（言語・ログイン切替）" class="touch-manipulation shrink-0 px-2.5 py-1 rounded-lg bg-[#f5f4f0] hover:bg-[#fce7f3] border border-[#14181f]/25 text-[#14181f] text-[11px] font-bold transition-colors inline-flex items-center gap-1.5" data-i18n-aria-label="lobby.986edafd" data-i18n-title="lobby.986edafd">
 <span><span data-i18n-key="lobby.1c92e90c">🏠 スタート</span></span>
@@ -26810,13 +26810,13 @@ showUiActionToast(String(message), safeIcon);
 }
 function showUiActionToast(message, icon = '⚡', skipTranslate = false) {
 try {
-let msgText = String(message ?? '').replace(/[ -]/g, ' ').trim();
+let msgText = String(message ?? '').replace(/[\x00-\x1f\x7f]/g, ' ').trim();
 if (!msgText) return;
 if (!skipTranslate && typeof translateUiString === 'function' && typeof currentGameLang !== 'undefined' && currentGameLang !== 'ja') {
 msgText = String(translateUiString(msgText, currentGameLang) || msgText);
 }
 if (msgText.length > 160) msgText = msgText.slice(0, 159) + '…';
-const safeIcon = (typeof icon === 'string') ? icon.replace(/[ -]/g, '').trim() : '';
+const safeIcon = (typeof icon === 'string') ? icon.replace(/[\x00-\x1f\x7f]/g, '').trim() : '';
 let toast = document.getElementById('ui-action-feedback-toast');
 if (!toast) {
 toast = document.createElement('div');

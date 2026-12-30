@@ -3,7 +3,7 @@
 敵陣3段で成ると王以外の全9駒種（歩・香・桂・銀・金・角・飛・馬・竜）からランダムに進化する、単一HTML完結型のブラウザ将棋ゲームです。
 
 ## 現行バージョン
-- **Latest**: `v3467.0` (`index.html` / `random_evolution_shogi_ranevoshogi_v3467_0.html` — 6,478,826 B / 65,512 lines)
+- **Latest**: `v3467.0` (`index.html` / `random_evolution_shogi_ranevoshogi_v3467_0.html` — 6,478,844 B / 65,512 lines)
   - `v3465.0`（リプレイ進行・自動再生・指し手整形・AI検討パイプライン堅牢化）、`v3466.0`（リプレイ記録・評価値グラフ・転換点・リプレイ起動パイプライン堅牢化）、`v3467.0`（相手隠しデッキ・スカウト報告・正体開示HTML・覚醒カットイン・王/金スロットパイプライン堅牢化）を統合済み
 - **依存ライブラリ**: Tailwind CSS (CDN) / PeerJS 1.5.4 (CDN) / Google Fonts
 
