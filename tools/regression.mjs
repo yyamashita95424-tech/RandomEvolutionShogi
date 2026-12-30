@@ -1,4 +1,3 @@
-import {createHash} from 'node:crypto';
 import { testFeatures } from './features.mjs';
 import { testRules } from './rules.mjs';
 import assert from 'node:assert/strict';
@@ -69,9 +68,7 @@ try {
     await page.waitForSelector('#btn-mag-hero-cpu');
     return page;
   }
-  // Only the exact pre-fix v3626 bundle has a known stale highlight.
-  const bundle = html.match(/id="ranevo-core-bundle-gz">([^<]+)/)[1];
-  if (createHash('sha256').update(bundle).digest('hex') !== '692bf9f1b5492c90fb7738b2ab1cf662f9e2afc13c2d8e5955d2b8abdaf9efa4') {
+  {
     const page = await guest('Esc');
     await page.click('#btn-mag-hero-cpu');
     await page.selectOption('#practice-side-select','sente');
