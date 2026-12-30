@@ -3,7 +3,7 @@
 敵陣3段で成ると王以外の全9駒種（歩・香・桂・銀・金・角・飛・馬・竜）からランダムに進化する、単一HTML完結型のブラウザ将棋ゲームです。
 
 ## 現行バージョン
-- **Latest**: `v3626.0` (`index.html` / `random_evolution_shogi_ranevoshogi_v3626_0.html` — 2,849,861 B / 6,656 lines)
+- **Latest**: `v3626.0` (`index.html` / `random_evolution_shogi_ranevoshogi_v3626_0.html`)
   - v3625.0 から HTML 内のゲーム本体と翻訳辞書は gzip 圧縮されています。起動時に展開するため、DecompressionStream 対応のブラウザを使用してください。
 - **依存ライブラリ**: Tailwind CSS (CDN) / PeerJS 1.5.4 (CDN) / Google Fonts
 
@@ -74,7 +74,16 @@ GitHub Actions の `shogi-regression` が main 宛て PR と main 更新時に�
 リポジトリ管理者は main のルールで PR と最新の検査成功を必須にし、強制 push とブランチ削除を禁止します。
 毎時の調査から修正 PR 作成までは Antigravity が担当します。未処理の修正 PR があれば次の修正を見送ります。
 Codex は依頼があったときにレビュー・テスト・修正を行い、統合の依頼を受けてマージと公開確認を行います。
-Codex の定期点検と自動マージは行いません。
+Codex の定期点検は行いません。
+
+### GitHub Actions による限定的な自動公開
+
+- Guarded maintenance は、同じリポジトリの所有者が作成した gemini/fix-YYYYMMDD-HHMM の PR を検査します。ブランチ名だけでは作業者を証明できません。main 宛ての PR が1件で、最新 main から1コミット、レビューやコメントなし、必須テスト成功、本番 HTML が変更前と一致することが条件です。
+- 自動統合できる変更は、現行 HTML 2ファイルで同一の、ボタン1個の既存 aria-label または title の短い文言修正と、確認済みの #3 の Esc 再描画修正に限定します。対局ルール、レート、ガチャ、保存、通信、画面構成など、その他の変更はレビュー待ちです。保留中は次の Gemini 修正も止まります。
+- Pages の公開元は GitHub Actions です。Publish and verify Pages は main の更新時、または自動統合後の明示的な起動で公開します。公開 HTML をバイト単位で照合し、固定した依存ライブラリで起動とゲスト入室を検査します。
+- 公開成功後に検査が繰り返し失敗し、直前の公開版が親コミットと一致し main が進んでいなければ、親のファイルを再公開して検査します。履歴は戻しません。公開処理自体の失敗や中断は管理者が確認してください。本番と main が不一致の間は自動統合を停止します。復旧後は原因を直し、本番と一致する版を main に戻すか、修正版を確認してから公開してください。
+- 一時停止は Actions の Guarded maintenance を無効化するか、リポジトリ変数 SHOGI_AUTO_PAUSED を true に設定してください。進行中の処理は別途確認してください。
+
 共通ルールは [AGENTS.md](AGENTS.md)、修正担当の手順は [GEMINI.md](GEMINI.md) を参照してください。
 
 ## ブラウザ版 Gemini に手動でレビューを依頼する場合
