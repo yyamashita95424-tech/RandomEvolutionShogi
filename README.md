@@ -54,7 +54,9 @@ CDN の代わりに固定バージョンの PeerJS と Tailwind CSS を読み込
 GitHub Actions の `shogi-regression` が main 宛て PR と main 更新時に実行されます。
 公開前の判定には PR の結果を使います。main 更新後の検査は Pages と並行して動きます。
 リポジトリ管理者は main のルールで PR と最新の検査成功を必須にし、強制 push とブランチ削除を禁止します。
-Antigravity は修正 PR まで、Codex はレビュー・テスト・統合と公開確認を担当します。
+毎時の調査から修正 PR 作成までは Antigravity が担当します。未処理の修正 PR があれば次の修正を見送ります。
+Codex は依頼があったときにレビュー・テスト・修正を行い、統合の依頼を受けてマージと公開確認を行います。
+Codex の定期点検と自動マージは行いません。
 共通ルールは [AGENTS.md](AGENTS.md)、修正担当の手順は [GEMINI.md](GEMINI.md) を参照してください。
 
 ## ブラウザ版 Gemini に手動でレビューを依頼する場合
