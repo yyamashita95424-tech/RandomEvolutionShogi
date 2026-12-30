@@ -1,3 +1,4 @@
+import { testFeatures } from './features.mjs';
 import { testRules } from './rules.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -67,6 +68,7 @@ try {
     await page.waitForSelector('#btn-mag-hero-cpu');
     return page;
   }
+  await testFeatures(guest, move, ready);
   const cpu = await guest('CPU');
   await cpu.click('#btn-mag-hero-cpu');
   await cpu.selectOption('#practice-side-select', 'sente');
@@ -119,6 +121,7 @@ try {
   await synced(4);
   assert.deepEqual((await state(host)).komadai.gote, ['P']);
   console.log('PASS WebRTC moves both ways, turn enforcement and capture');
+  await host.click('#btn-game-options');
   await host.click('#btn-resign');
   await host.click('#btn-confirm-yes');
   await Promise.all(players.map(p => p.waitForSelector('#result-modal')));
