@@ -1,12 +1,15 @@
+import {nextVersion,stamp,verifyLabels,versionOf} from './release.mjs';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gameUpdate,eligible} from './maintenance.mjs';
 
-const files = ['index.html','random_evolution_shogi_ranevoshogi_v3626_0.html'];
+const files = ['index.html','random_evolution_shogi_ranevoshogi_v3626_1.html'];
 const original = '<title>Game (v3626.0)</title><button>対局</button><script>move()</script>';
-const update = original.replace('move()', 'if (canMove()) move()');
+const bumped = original.replace("v3626.0","v3626.1");
+const update = bumped.replace('move()', 'if (canMove()) move()');
 test('game logic and UI fixes may ship with matching release files',()=>{
-  for (const next of [update,original.replace('対局','対局開始')]) {
+  for (const next of [update,bumped.replace('対局','対局開始')]) {
     assert(gameUpdate(original,files,()=>Buffer.from(next)));
   }
 });
@@ -17,9 +20,9 @@ test('never load proposed tests, workflows, or old release paths',()=>{
     }
   }
 });
-test('reject mismatched, empty, unchanged and version-changing files',()=>{
+test('reject mismatched, empty, unchanged and incorrectly numbered files',()=>{
   assert(!gameUpdate(original,files,name=>Buffer.from(name===files[0]?update:original)));
-  for (const next of ['',original,update.replace('3626','3627')]) {
+  for (const next of ['',original,update.replace('3626.1','3626.0'),update.replace('3626.1','3626.2'),update.replace('3626','3627')]) {
     assert(!gameUpdate(original,files,()=>Buffer.from(next)));
   }
 });
@@ -32,4 +35,15 @@ test('reject forks, stale heads, extra files, drafts and discussions',()=>{
       {changed_files:3},{commits:2},{requested_reviewers:['someone']},{user:{login:'someone'}}]) {
     assert(!eligible({...p,...change},'h','b'));
   }
+});
+
+test('release sequence uses integers and updates the compressed game and HTML',()=>{
+  assert.equal(nextVersion('3626.9'),'3626.10');
+  assert.equal(nextVersion('3626.10'),'3626.11');
+  const html = readFileSync('index.html','utf8');
+  const from = versionOf(html), to = nextVersion(from);
+  const next = stamp(html,from,to);
+  assert.equal(versionOf(next),to);
+  assert.throws(()=>verifyLabels(next.replace('v'+to,'v'+from)));
+  assert.throws(()=>stamp(next,from,to));
 });

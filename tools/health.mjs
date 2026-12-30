@@ -1,3 +1,4 @@
+import {versionOf} from './release.mjs';
 import {chromium} from 'playwright';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -37,6 +38,7 @@ try {
       assert.equal(r.status(),200);
       assert((await r.body()).equals(expected),'HTML mismatch');
       await page.waitForFunction(()=>window.__boardEscDeselectBound === true);
+      assert((await page.title()).endsWith('(v'+versionOf(html)+')'),'Wrong runtime version');
       await page.click('#btn-start-guest');
       await page.waitForSelector('#btn-mag-hero-cpu');
       assert.deepEqual(errors,[]);

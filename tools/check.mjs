@@ -1,3 +1,4 @@
+import {verifyLabels} from './release.mjs';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -11,6 +12,7 @@ const version = html.match(/<title>[^<]*\(v(\d+\.\d+)\)<\/title>/i)?.[1];
 if (!version) throw Error('タイトルからバージョンを取得できません');
 const copy = 'random_evolution_shogi_ranevoshogi_v' + version.replace('.', '_') + '.html';
 if (!bytes.equals(readFileSync(copy))) throw Error('index.html と ' + copy + ' が一致しません');
+verifyLabels(html);
 const tags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 if (tags.length !== html.match(/<script\b/gi)?.length) throw Error('script タグの対応を確認してください');
 const inline = tags.filter(([, attrs]) => !/\bsrc\s*=/i.test(attrs));

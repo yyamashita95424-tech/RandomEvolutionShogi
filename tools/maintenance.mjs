@@ -1,3 +1,4 @@
+import {versionOf,filename,nextVersion} from './release.mjs';
 // Trusted main only. Treat the proposed tree as data. Never run or check out PR code.
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -12,16 +13,15 @@ const api = (path,...args) => JSON.parse(bytes('gh',['api','repos/'+repo+'/'+pat
 // The read-only PR workflow tests game behavior. Here the trusted main
 // workflow verifies the scope, without executing any proposed HTML or JS.
 export function gameUpdate(original, names, readBlob) {
-  const version = html => html.match(/<title>[^<]*\(v(\d+)\.(\d+)\)<\/title>/i);
-  const current = version(original);
+  const current = versionOf(original);
   if (!current) return false;
-  const copy = 'random_evolution_shogi_ranevoshogi_v'+current[1]+'_'+current[2]+'.html';
+  const expected = nextVersion(current);
+  const copy = filename(expected);
   if (names.length !== 2 || names[0] !== 'index.html' || names[1] !== copy) return false;
   const body = readBlob('index.html');
   if (!body.length || body.length >= 8*1024*1024 || !body.equals(readBlob(copy))) return false;
   const next = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(body);
-  const proposed = version(next);
-  return next !== original && proposed?.[1] === current[1] && proposed[2] === current[2];
+  return versionOf(next) === expected;
 }
 
 export function eligible(p, sha, base) {
@@ -68,9 +68,10 @@ async function run() {
   assert.equal(api(path+'/reviews').length,0);
   const latest = api(path);
   assert(eligible(latest,head,base) && latest.mergeable_state==='clean');
-  console.log('Approved tested game update',head);
+  const release = 'v'+nextVersion(versionOf(original));
+  console.log('Approved tested game update',release,head);
   const result = api(path+'/merge','-X','PUT','-f','merge_method=squash','-f','sha='+head,
-    '-f','commit_title=Gemini bug fix (#'+p.number+')');
+    '-f','commit_title='+release+' Gemini bug fix (#'+p.number+')');
   assert(result.merged && result.sha === api('commits/main').sha);
   // Merges by GITHUB_TOKEN do not reliably emit push workflows.
   bytes('gh',['api','repos/'+repo+'/actions/workflows/pages.yml/dispatches','-X','POST','-f','ref=main','-f','inputs[expected]='+result.sha]);
