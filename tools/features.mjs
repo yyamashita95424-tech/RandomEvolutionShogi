@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
 
+// Order follows the movement guide, including both evolved majors.
+const pieceLabels = {
+  ja:'歩/白|香/オレンジ|桂/紫|銀/銀|金/金|王/黒|角/青|飛/桃|馬/青＋|龍/桃＋',
+  en:'Pawn/White|Lance/Orange|Knight/Purple|Silver/Silver|Gold/Gold|King/Black|Bishop/Blue|Rook/Pink|Horse/Blue+|Dragon/Pink+',
+  'zh-CN':'步/白|香/橙|桂/紫|银/银|金/金|王/黑|角/蓝|飞/粉|马/蓝+|龙/粉+',
+  'zh-TW':'步/白|香/橙|桂/紫|銀/銀|金/金|王/黑|角/藍|飛/粉|馬/藍+|龍/粉+',
+  ko:'보/하양|향/주황|계/보라|은/은|금/금|왕/검정|각/파랑|비/분홍|마/파랑+|용/분홍+',
+  es:'Peón/Blanco|Lanza/Naranja|Caballo/Morado|Plata/Plata|Oro/Oro|Rey/Negro|Alfil/Azul|Torre/Rosa|Caballo Dragón/Azul+|Dragón/Rosa+'
+};
+
 async function checkTranslations(page) {
   await page.reload();
   await page.waitForFunction(() => typeof window.__ensureI18nLoadedV3493 === 'function');
@@ -22,10 +32,27 @@ async function checkTranslations(page) {
       samples.push(translateUiString('大会用デッキ2の入れ替え', lang),
         translateUiString('2手・精度99%(S (神域級))', lang),
         translateUiString('✅ 合言葉「4829」で部屋を作成！友達にこの4〜6桁を伝えてください。', lang));
-      return {lang:document.documentElement.lang,wrong,samples};
+      renderPieceGuideGrid(true);
+      const guide = Array.from(document.querySelectorAll('#piece-guide-grid > div'),card =>
+        card.firstElementChild.firstElementChild.textContent);
+      const aliases = ['pP','pL','pN','pS','H','D'].map(k => getColorPieceName(k));
+      const translated = guide.map(s => translateUiString(s,lang));
+      const replay = buildKifuReview(playerKifuLibrary[0])[0];
+      return {lang:document.documentElement.lang,wrong,samples,guide,aliases,translated,
+        exceptions:t('modal.1deb2af2'), handicap:t('lobby.11b2847b'),
+        played:replay.played, prompt:replay.prompt, invalid:getColorPieceMeta('constructor')};
     }, lang);
     assert.equal(result.lang,lang);
     assert.deepEqual(result.wrong,[],lang);
+    const labels = pieceLabels[lang].split('|');
+    assert.deepEqual(result.guide,labels,lang);
+    assert.deepEqual(result.translated,labels,lang);
+    assert.deepEqual(result.aliases,[4,4,4,4,8,9].map(i => labels[i]),lang);
+    assert.equal(result.invalid,null);
+    assert.ok(result.exceptions.includes(labels[4]) && result.exceptions.includes(labels[5]),result.exceptions);
+    assert.ok(result.handicap.includes(labels[6]),result.handicap);
+    assert.ok(result.played.includes(labels[0]),result.played);
+    assert.ok(result.prompt.includes(labels[6]),result.prompt);
     const text = result.samples.join(' ');
     assert.match(text,/4829/);
     assert.match(text,/99%/);
@@ -130,6 +157,39 @@ export async function testFeatures(guest, move, ready) {
   await p.click('[onclick="startNewGame()"]');
   await ready(p,0);
   assert.equal(await p.innerText('#top-clock-display'),'15:00');
+  const pawn = p.locator('#board [data-r="6"][data-c="2"]');
+  assert.equal(await pawn.locator('.piece-flip-wrapper').getAttribute('aria-label'),'歩/白');
+  const beforeSelect = await p.locator('#board').boundingBox();
+  await pawn.click();
+  assert.equal(await p.innerText('#selected-piece-label'),'歩/白');
+  assert.deepEqual(await p.locator('#board').boundingBox(),beforeSelect);
+  await pawn.click();
+  assert.equal(await p.textContent('#selected-piece-label'),'');
+  const hand = await p.evaluate(() => {
+    const saved = matchTokenState.sente.blindOwnHandTypes;
+    const inspect = () => {
+      render();
+      const el = document.querySelector('#bottom-komadai .piece-flip-wrapper');
+      return [el.title,el.getAttribute('aria-label'),document.getElementById('selected-piece-label').textContent];
+    };
+    const captured = board[2][0];
+    board[2][0] = null;
+    komadai.sente.push('P');
+    selectedPiece = {player:'sente',type:'P',fromKomadai:true};
+    try {
+      const visible = inspect();
+      matchTokenState.sente.blindOwnHandTypes = ['P'];
+      return [visible,inspect()];
+    } finally {
+      matchTokenState.sente.blindOwnHandTypes = saved;
+      board[2][0] = captured;
+      komadai.sente.pop();
+      selectedPiece = null;
+      render();
+    }
+  });
+  assert.deepEqual(hand,[['歩/白','歩/白','歩/白'],['','？','？']]);
+  console.log('PASS board selection, visible and masked hand labels');
   console.log('PASS time controls, per-player Fischer increments and 15-minute CPU match');
   assert.equal(await p.locator('#game-top-controls-bar button:visible').count(),5);
   await p.click('#btn-game-options');
@@ -187,11 +247,11 @@ export async function testFeatures(guest, move, ready) {
     };
   });
   assert.equal(summary.first,'line');
-  assert.equal(summary.best,'7七歩 → 7六');
+  assert.equal(summary.best,'7七歩/白 → 7六');
   assert.equal(summary.gote,'gote');
   assert.equal(summary.kinds.length,5);
   for (const kind of ['evolution','check','capture']) assert.ok(summary.kinds.includes(kind));
-  assert.equal(summary.evolved,'桂');
+  assert.equal(summary.evolved,'桂/紫');
   assert.equal(summary.oneAnswer,true);
   assert.equal(summary.malformed,0);
   console.log('PASS review positions for both sides, evolution, check, capture, invalid frames and five-question limit');
@@ -200,7 +260,7 @@ export async function testFeatures(guest, move, ready) {
   assert.equal(await answers.count(),3);
   await answers.filter({hasText:summary.best}).click();
   assert.equal(await p.locator('.review-choices .right').count(),1);
-  assert.match(await p.innerText('.review-feedback'),/実戦の一手.*7七歩.*7六/);
+  assert.match(await p.innerText('.review-feedback'),/実戦の一手.*7七歩\/白.*7六/);
   assert.match(await p.innerText('.review-feedback'),/1問中 1問正解/);
   await p.click('.review-feedback button');
   assert.equal(await p.locator('.review-choices button:enabled').count(),3);
