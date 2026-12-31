@@ -1,5 +1,44 @@
 import assert from 'node:assert/strict';
 
+async function checkTranslations(page) {
+  await page.reload();
+  await page.waitForFunction(() => typeof window.__ensureI18nLoadedV3493 === 'function');
+  // English was selected immediately before reload. Exercise the stored language first.
+  for (const lang of ['en','zh-CN','zh-TW','ko','es','ja']) {
+    if (lang !== 'en') await page.click('#lang-btn-' + lang);
+    const result = await page.evaluate(async lang => {
+      await window.__ensureI18nLoadedV3493(lang);
+      const wrong = [];
+      for (const el of document.querySelectorAll('option[data-i18n-key]')) {
+        if (el.textContent !== I18N_KEYS[el.dataset.i18nKey]?.[lang]) wrong.push(el.dataset.i18nKey);
+      }
+      const ai = document.getElementById('practice-ai-select');
+      if (ai.getAttribute('aria-label') !== I18N_KEYS[ai.dataset.i18nAriaLabel]?.[lang]) wrong.push('AI label');
+      const fields = ['#start-auth-name-input','#report-detail-input','#room-id-input'];
+      const samples = fields.map(s => document.querySelector(s).placeholder);
+      for (const selector of ['#v3373-btn-pass-create','#btn-leave-game','#btn-fast-tempo']) {
+        samples.push(document.querySelector(selector).textContent);
+      }
+      samples.push(translateUiString('大会用デッキ2の入れ替え', lang),
+        translateUiString('2手・精度99%(S (神域級))', lang),
+        translateUiString('✅ 合言葉「4829」で部屋を作成！友達にこの4〜6桁を伝えてください。', lang));
+      return {lang:document.documentElement.lang,wrong,samples};
+    }, lang);
+    assert.equal(result.lang,lang);
+    assert.deepEqual(result.wrong,[],lang);
+    const text = result.samples.join(' ');
+    assert.match(text,/4829/);
+    assert.match(text,/99%/);
+    if (lang === 'ja') {
+      assert.match(text,/部屋作成/);
+      assert.match(text,/対局者名/);
+    } else {
+      assert.doesNotMatch(text,lang.startsWith('zh') ? /[ぁ-んァ-ヺ]/ : /[ぁ-んァ-ヺ一-鿿]/,lang);
+    }
+  }
+  console.log('PASS language persistence, localized options, prompts and dynamic text in all six languages');
+}
+
 export async function testFeatures(guest, move, ready) {
   const p = await guest('UI');
   await p.setViewportSize({width:390,height:844});
@@ -194,6 +233,7 @@ export async function testFeatures(guest, move, ready) {
     return document.getElementById('practice-rule-summary').textContent;
   });
   assert.match(englishClock,/Fischer \(10 min \+ 5s\/move\)/);
+  await checkTranslations(p);
   await p.close();
   console.log('PASS reload saved game, quiz and layout preferences');
   console.log('PASS compact controls and review of a real CPU game on mobile');
