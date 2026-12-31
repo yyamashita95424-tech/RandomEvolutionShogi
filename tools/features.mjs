@@ -186,6 +186,14 @@ export async function testFeatures(guest, move, ready) {
   await p.click('#btn-open-kifu-library');
   await p.click('.review-launch');
   assert.equal(await answers.count(),3);
+  const englishClock = await p.evaluate(async () => {
+    selectTimeRule('fischer');
+    setGameLanguage('en');
+    await window.__ensureI18nLoadedV3493('en');
+    selectTimeRule('fischer');
+    return document.getElementById('practice-rule-summary').textContent;
+  });
+  assert.match(englishClock,/Fischer \(10 min \+ 5s\/move\)/);
   await p.close();
   console.log('PASS reload saved game, quiz and layout preferences');
   console.log('PASS compact controls and review of a real CPU game on mobile');
