@@ -1,6 +1,6 @@
 import { testFeatures } from './features.mjs';
 import { testRules } from './rules.mjs';
-import { testCpuDecisions } from './ai.mjs';
+import { testCpuDecisions, testPracticeLadder } from './ai.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
@@ -97,6 +97,11 @@ try {
   await decisions.evaluate(testCpuDecisions);
   await decisions.close();
   console.log('PASS practice difficulty, forced replies and capture checks for both sides');
+  const ladder = await guest('Practice levels');
+  await ladder.click('#btn-mag-hero-cpu');
+  await ladder.evaluate(testPracticeLadder);
+  await ladder.close();
+  console.log('PASS intro, level selection, rematch, resume and parallel CPU');
   const cpu = await guest('CPU');
   await cpu.click('#btn-mag-hero-cpu');
   await cpu.selectOption('#practice-side-select', 'sente');
