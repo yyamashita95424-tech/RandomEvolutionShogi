@@ -19,6 +19,11 @@ async function checkTranslations(page) {
     const result = await page.evaluate(async lang => {
       await window.__ensureI18nLoadedV3493(lang);
       const wrong = [];
+      const clockText = ['10min','15min','10sec','fischer'].map(key => {
+        selectTimeRule(key);
+        return document.getElementById('practice-rule-summary').textContent;
+      });
+      selectTimeRule('10min');
       for (const el of document.querySelectorAll('option[data-i18n-key]')) {
         if (el.textContent !== I18N_KEYS[el.dataset.i18nKey]?.[lang]) wrong.push(el.dataset.i18nKey);
       }
@@ -38,7 +43,7 @@ async function checkTranslations(page) {
       const aliases = ['pP','pL','pN','pS','H','D'].map(k => getColorPieceName(k));
       const translated = guide.map(s => translateUiString(s,lang));
       const replay = buildKifuReview(playerKifuLibrary[0])[0];
-      return {lang:document.documentElement.lang,wrong,samples,guide,aliases,translated,
+      return {lang:document.documentElement.lang,wrong,samples,clockText,guide,aliases,translated,
         exceptions:t('modal.1deb2af2'), handicap:t('lobby.11b2847b'),
         played:replay.played, prompt:replay.prompt, invalid:getColorPieceMeta('constructor')};
     }, lang);
@@ -53,7 +58,12 @@ async function checkTranslations(page) {
     assert.ok(result.handicap.includes(labels[6]),result.handicap);
     assert.ok(result.played.includes(labels[0]),result.played);
     assert.ok(result.prompt.includes(labels[6]),result.prompt);
-    const text = result.samples.join(' ');
+    assert.match(result.clockText[0],/10.*10/,lang);
+    assert.match(result.clockText[1],/15.*15/,lang);
+    assert.match(result.clockText[2],/10/,lang);
+    assert.match(result.clockText[3],/5.*3/,lang);
+    assert.doesNotMatch(result.clockText[3],/10/,lang);
+    const text = result.samples.concat(result.clockText).join(' ');
     assert.match(text,/4829/);
     assert.match(text,/99%/);
     if (lang === 'ja') {
@@ -124,15 +134,19 @@ export async function testFeatures(guest, move, ready) {
   console.log('PASS device-only reports, storage failure, initial currency and no top-up');
 
   await p.click('#btn-mag-hero-cpu');
+  assert.equal(await p.evaluate(() => selectedTimeRule),'10min');
   for (const screen of ['practice','ranked','online']) {
     const options = p.locator('#' + screen + '-screen .rule-btn');
     assert.deepEqual(await options.evaluateAll(buttons => buttons.map(b => b.dataset.rule)),
-      ['5min','15min','10sec','fischer']);
+      ['10min','15min','10sec','fischer']);
+    assert.match(await p.textContent('#' + screen + '-screen .rule-summary-text'),/10分将棋（10分切れ負け）/);
+    assert.match(await options.first().textContent(), /10分切れ負け/);
+    assert.match(await options.nth(2).textContent(), /10秒将棋/);
     assert.match(await options.nth(1).textContent(), /15分切れ負け/);
-    assert.match(await options.nth(3).textContent(), /10分 \+ 1手5秒加算/);
+    assert.match(await options.nth(3).textContent(), /5分 \+ 1手3秒加算/);
   }
   const clocks = await p.evaluate(() => {
-    return ['15min','fischer','5min','10sec','invalid'].map(key => {
+    return ['15min','fischer','10min','10sec','invalid','5min','constructor'].map(key => {
       initClocksForRule(key);
       const initial = {...timeRemaining};
       onMoveCompletedClockUpdate('sente');
@@ -144,11 +158,25 @@ export async function testFeatures(guest, move, ready) {
   });
   assert.deepEqual(clocks, [
     ['15min',900000,900000,900000,900000,900000,900000],
-    ['fischer',600000,600000,605000,600000,605000,605000],
-    ['5min',300000,300000,300000,300000,300000,300000],
+    ['fischer',300000,300000,303000,300000,303000,303000],
+    ['10min',600000,600000,600000,600000,600000,600000],
     ['10sec',10000,10000,10000,10000,10000,10000],
-    ['5min',300000,300000,300000,300000,300000,300000]
+    ...Array(3).fill(['10min',600000,600000,600000,600000,600000,600000])
   ]);
+  const sync = await p.evaluate(() => {
+    initClocksForRule('fischer');
+    const hint = document.getElementById('bottom-clock-sub').textContent;
+    timeRemaining.sente = 800;
+    onMoveCompletedClockUpdate('sente');
+    const after = timeRemaining.sente;
+    onMoveCompletedClockUpdate('gote',{senderTimeRemaining:302010,nextTurnTimeRemaining:3800});
+    const remote = {...timeRemaining};
+    initClocksForRule('10sec');
+    timeRemaining.gote = 600;
+    onMoveCompletedClockUpdate('sente');
+    return [hint,after,remote,timeRemaining.gote];
+  });
+  assert.deepEqual(sync,['+3秒/手',3800,{sente:3800,gote:302010},10000]);
   await p.click('#practice-screen [data-rule="15min"]');
   assert.match(await p.innerText('#practice-rule-summary'),/15分将棋（15分切れ負け）/);
   assert.equal(await p.locator('#practice-3layer-deck-bar .deck-preview').count(),1);
@@ -292,7 +320,7 @@ export async function testFeatures(guest, move, ready) {
     selectTimeRule('fischer');
     return document.getElementById('practice-rule-summary').textContent;
   });
-  assert.match(englishClock,/Fischer \(10 min \+ 5s\/move\)/);
+  assert.match(englishClock,/Fischer \(5 min \+ 3s\/move\)/);
   await checkTranslations(p);
   await p.close();
   console.log('PASS reload saved game, quiz and layout preferences');
@@ -303,7 +331,8 @@ export async function testFeatures(guest, move, ready) {
   await ranked.click('#ranked-screen [data-rule="fischer"]');
   await ranked.click('#btn-start-ranked');
   await ranked.waitForFunction(() => isGameActive && gameModeType === 'ranked_pvp' && rankedOpponent?.isBot);
-  assert.equal(await ranked.evaluate(() => activeTimeRule),'fischer');
+  assert.deepEqual(await ranked.evaluate(() => [activeTimeRule,TIME_RULES[activeTimeRule].initialMs,
+    TIME_RULES[activeTimeRule].incrementMs]),['fischer',300000,3000]);
   assert.equal(await ranked.isVisible('#btn-undo-move'),false);
   await ranked.click('#btn-game-options');
   assert.equal(await ranked.isVisible('#btn-ai-hint'),false);

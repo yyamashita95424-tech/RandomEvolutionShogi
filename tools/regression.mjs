@@ -117,7 +117,7 @@ try {
   await guestPage.click('[onclick="joinFriendRoom()"]');
   assert.match(await guestPage.innerText('#online-status-text'), /有効/);
   await host.click('#online-screen [data-rule="fischer"]');
-  assert.match(await host.innerText('#online-rule-summary'),/10分 \+ 1手5秒加算/);
+  assert.match(await host.innerText('#online-rule-summary'),/5分 \+ 1手3秒加算/);
   await host.click('[onclick="createFriendRoom()"]');
   await host.waitForFunction(() => document.querySelector('#room-id-display').value);
   await guestPage.fill('#room-id-input', await host.inputValue('#room-id-display'));
@@ -126,7 +126,8 @@ try {
     await Promise.all(players.map(p => ready(p, n)));
     if (n === 0) {
       for (const p of players) {
-        assert.deepEqual(await p.evaluate(() => [activeTimeRule, timeRemaining.gote]), ['fischer',600000]);
+        assert.deepEqual(await p.evaluate(() => [activeTimeRule, timeRemaining.gote]), ['fischer',300000]);
+        assert.equal(await p.textContent('#top-clock-sub'),'+3秒/手');
       }
     }
     const a = await state(host);
@@ -164,6 +165,37 @@ try {
   assert.deepEqual(await state(guestPage), first, 'rematch resets board and hands');
   assert.deepEqual(await Promise.all(players.map(p => p.evaluate(() => mySide))), ['gote', 'sente']);
   console.log('PASS resignation and rematch');
+  await Promise.all(players.map(p => p.close()));
+
+  // A ranked match resets the session on both peers. Check that subsequent
+  // messages still reach the game and carry the mover's updated clock.
+  for (const [key, lobby, initial] of [['10min', '10min', 600000], ['fischer', 'fischer5plus3', 300000]]) {
+    const pair = await Promise.all([guest('ranked-host'), guest('ranked-guest')]);
+    await Promise.all(pair.map(async p => {
+      await p.click('#btn-mag-hero-ranked');
+      if (key === 'fischer') await p.click('#ranked-screen [data-rule="fischer"]');
+      assert.equal(await p.evaluate(() => selectedTimeRule), key);
+    }));
+    await pair[0].click('#btn-start-ranked');
+    await pair[0].waitForFunction(() => netPeer?.open);
+    assert.ok((await pair[0].evaluate(() => netPeer.id)).startsWith('shogi-ranked-' + lobby + '-r'));
+    await pair[1].click('#btn-start-ranked');
+    await Promise.all(pair.map(p => ready(p, 0)));
+    for (const p of pair) {
+      assert.deepEqual(await p.evaluate(() => [activeTimeRule, timeRemaining.gote, rankedOpponent.isBot]),
+        [key, initial, false]);
+    }
+    const firstPlayer = await pair[0].evaluate(() => mySide === 'sente') ? 0 : 1;
+    await move(pair[firstPlayer], 6, 4, 5, 4);
+    await Promise.all(pair.map(p => ready(p, 1)));
+    assert.equal(await pair[0].evaluate(() => timeRemaining.sente), await pair[1].evaluate(() => timeRemaining.sente));
+    await move(pair[1 - firstPlayer], 2, 4, 3, 4);
+    await Promise.all(pair.map(p => ready(p, 2)));
+    assert.equal(await pair[0].evaluate(() => timeRemaining.gote), await pair[1].evaluate(() => timeRemaining.gote));
+    assert.deepEqual(await state(pair[0]), await state(pair[1]));
+    await Promise.all(pair.map(p => p.close()));
+    console.log('PASS ranked WebRTC board and clock synchronization', key);
+  }
   assert.deepEqual(failures, []);
 } finally {
   await browser?.close();
