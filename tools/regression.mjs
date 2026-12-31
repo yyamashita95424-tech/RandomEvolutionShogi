@@ -1,5 +1,6 @@
 import { testFeatures } from './features.mjs';
 import { testRules } from './rules.mjs';
+import { testCpuDecisions } from './ai.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
@@ -92,6 +93,10 @@ try {
     await page.close();
   }
   await testFeatures(guest, move, ready);
+  const decisions = await guest('CPU decisions');
+  await decisions.evaluate(testCpuDecisions);
+  await decisions.close();
+  console.log('PASS practice difficulty, forced replies and capture checks for both sides');
   const cpu = await guest('CPU');
   await cpu.click('#btn-mag-hero-cpu');
   await cpu.selectOption('#practice-side-select', 'sente');
