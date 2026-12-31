@@ -58,11 +58,40 @@ export async function testFeatures(guest, move, ready) {
   console.log('PASS device-only reports, storage failure, initial currency and no top-up');
 
   await p.click('#btn-mag-hero-cpu');
+  for (const screen of ['practice','ranked','online']) {
+    const options = p.locator('#' + screen + '-screen .rule-btn');
+    assert.deepEqual(await options.evaluateAll(buttons => buttons.map(b => b.dataset.rule)),
+      ['5min','15min','10sec','fischer']);
+    assert.match(await options.nth(1).textContent(), /15分切れ負け/);
+    assert.match(await options.nth(3).textContent(), /10分 \+ 1手5秒加算/);
+  }
+  const clocks = await p.evaluate(() => {
+    return ['15min','fischer','5min','10sec','invalid'].map(key => {
+      initClocksForRule(key);
+      const initial = {...timeRemaining};
+      onMoveCompletedClockUpdate('sente');
+      const afterSente = {...timeRemaining};
+      onMoveCompletedClockUpdate('gote');
+      return [activeTimeRule, initial.sente, initial.gote, afterSente.sente, afterSente.gote,
+        timeRemaining.sente, timeRemaining.gote];
+    });
+  });
+  assert.deepEqual(clocks, [
+    ['15min',900000,900000,900000,900000,900000,900000],
+    ['fischer',600000,600000,605000,600000,605000,605000],
+    ['5min',300000,300000,300000,300000,300000,300000],
+    ['10sec',10000,10000,10000,10000,10000,10000],
+    ['5min',300000,300000,300000,300000,300000,300000]
+  ]);
+  await p.click('#practice-screen [data-rule="15min"]');
+  assert.match(await p.innerText('#practice-rule-summary'),/15分将棋（15分切れ負け）/);
   assert.equal(await p.locator('#practice-3layer-deck-bar .deck-preview').count(),1);
   assert.equal(await p.locator('#practice-3layer-deck-bar .lineup-choice').count(),0);
   await p.selectOption('#practice-side-select','sente');
   await p.click('[onclick="startNewGame()"]');
   await ready(p,0);
+  assert.equal(await p.innerText('#top-clock-display'),'15:00');
+  console.log('PASS time controls, per-player Fischer increments and 15-minute CPU match');
   assert.equal(await p.locator('#game-top-controls-bar button:visible').count(),5);
   await p.click('#btn-game-options');
   assert.equal(await p.isVisible('#btn-ai-hint'),true);
@@ -157,14 +186,24 @@ export async function testFeatures(guest, move, ready) {
   await p.click('#btn-open-kifu-library');
   await p.click('.review-launch');
   assert.equal(await answers.count(),3);
+  const englishClock = await p.evaluate(async () => {
+    selectTimeRule('fischer');
+    setGameLanguage('en');
+    await window.__ensureI18nLoadedV3493('en');
+    selectTimeRule('fischer');
+    return document.getElementById('practice-rule-summary').textContent;
+  });
+  assert.match(englishClock,/Fischer \(10 min \+ 5s\/move\)/);
   await p.close();
   console.log('PASS reload saved game, quiz and layout preferences');
   console.log('PASS compact controls and review of a real CPU game on mobile');
 
   const ranked = await guest('ranked');
   await ranked.click('#btn-mag-hero-ranked');
+  await ranked.click('#ranked-screen [data-rule="fischer"]');
   await ranked.click('#btn-start-ranked');
   await ranked.waitForFunction(() => isGameActive && gameModeType === 'ranked_pvp' && rankedOpponent?.isBot);
+  assert.equal(await ranked.evaluate(() => activeTimeRule),'fischer');
   assert.equal(await ranked.isVisible('#btn-undo-move'),false);
   await ranked.click('#btn-game-options');
   assert.equal(await ranked.isVisible('#btn-ai-hint'),false);

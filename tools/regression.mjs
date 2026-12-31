@@ -116,12 +116,19 @@ try {
   await Promise.all(players.map(p => p.click('#btn-mag-hero-online')));
   await guestPage.click('[onclick="joinFriendRoom()"]');
   assert.match(await guestPage.innerText('#online-status-text'), /有効/);
+  await host.click('#online-screen [data-rule="fischer"]');
+  assert.match(await host.innerText('#online-rule-summary'),/10分 \+ 1手5秒加算/);
   await host.click('[onclick="createFriendRoom()"]');
   await host.waitForFunction(() => document.querySelector('#room-id-display').value);
   await guestPage.fill('#room-id-input', await host.inputValue('#room-id-display'));
   await guestPage.click('[onclick="joinFriendRoom()"]');
   async function synced(n) {
     await Promise.all(players.map(p => ready(p, n)));
+    if (n === 0) {
+      for (const p of players) {
+        assert.deepEqual(await p.evaluate(() => [activeTimeRule, timeRemaining.gote]), ['fischer',600000]);
+      }
+    }
     const a = await state(host);
     assert.deepEqual(a, await state(guestPage));
     assert.equal(a.turn, n % 2 ? 'gote' : 'sente');
