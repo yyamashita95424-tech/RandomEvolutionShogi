@@ -28,8 +28,9 @@ try {
   await once(web, 'listening');
   const origin = 'http://127.0.0.1:' + web.address().port;
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-  async function guest(label) {
-    const page = await browser.newPage({ locale: 'ja-JP', serviceWorkers: 'block' });
+  async function guest(label, layout) {
+    const page = await browser.newPage({ locale: 'ja-JP', serviceWorkers: 'block',
+      ...(layout ? { isMobile: true, hasTouch: true, viewport: {width:390,height:844} } : {}) });
     page.setDefaultTimeout(30000);
     page.on('console', m => {
       if (m.type() === 'error') failures.push(label + ' ' + m.text().slice(0, 150));
@@ -64,12 +65,17 @@ try {
     });
     await page.goto(origin);
     await page.waitForFunction(() => typeof enterMenuFromStartScreen === 'function' && typeof window.Peer === 'function');
+    if (layout) {
+      const selector = '#display-mode [data-mode="' + layout + '"]';
+      await page.tap(selector);
+      assert.equal(await page.getAttribute(selector,'aria-pressed'),'true');
+    }
     await page.click('#btn-start-guest');
     await page.waitForSelector('#btn-mag-hero-cpu');
     return page;
   }
-  {
-    const page = await guest('Esc');
+  for (const layout of ['mobile', 'pc']) {
+    const page = await guest('Esc', layout);
     await page.click('#btn-mag-hero-cpu');
     await page.selectOption('#practice-side-select','sente');
     await page.click('[onclick="startNewGame()"]');
@@ -82,6 +88,7 @@ try {
     assert.equal(await square.getAttribute('class'),initial);
     assert(await page.evaluate(()=>!selectedPiece && !validMoves.length));
     console.log('Esc redraw OK');
+    await testMatchLayout(page, layout);
     await page.close();
   }
   await testFeatures(guest, move, ready);
@@ -121,6 +128,8 @@ try {
     assert.equal(a.board.flat().filter(Boolean).length + a.komadai.sente.length + a.komadai.gote.length, 40);
   }
   await synced(0);
+  await guestPage.setViewportSize({width:390,height:844});
+  const guestBoard = await guestPage.locator('#board').boundingBox();
   assert.deepEqual(await Promise.all(players.map(p => p.evaluate(() => mySide))), ['sente', 'gote']);
   console.log('PASS PeerJS room and initial position');
   const first = await state(host);
@@ -135,6 +144,7 @@ try {
   await synced(3);
   await move(guestPage, 3, 4, 4, 4);
   await synced(4);
+  assert.deepEqual(await guestPage.locator('#board').boundingBox(), guestBoard);
   assert.deepEqual((await state(host)).komadai.gote, ['P']);
   console.log('PASS WebRTC moves both ways, turn enforcement and capture');
   await host.click('#btn-game-options');
@@ -152,6 +162,43 @@ try {
   await browser?.close();
   web.close();
   await server.terminate();
+}
+
+async function testMatchLayout(page, layout) {
+  await page.evaluate(() => {
+    komadai.sente = [...'PLNSGBRPP'];
+    komadai.gote = [...'PLNSGBRPP'];
+    render();
+  });
+  for (const [width,height] of [[390,844],[320,568],[568,320],[844,390],[1280,720]]) {
+    await page.setViewportSize({width,height});
+    const board = await page.locator('#board').boundingBox();
+    const hand = await page.locator('#bottom-komadai').boundingBox();
+    const label = layout + ' ' + width + 'x' + height;
+    assert.ok(Math.abs(board.width - board.height) < 1 && board.width > 160, label);
+    if (layout === 'mobile' && height > 550) assert.ok(hand.y >= board.y + board.height, label);
+    else assert.ok(hand.x >= board.x + board.width, label);
+    await page.mouse.move(board.x + board.width/2, board.y + board.height/2);
+    await page.mouse.wheel(0, 600);
+    const clipped = await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const screen = document.getElementById('game-screen');
+      if (scrollX || scrollY || screen.scrollTop || screen.scrollLeft) return ['scrolled'];
+      const hands = document.querySelectorAll('.komadai-fixed-7grid > div');
+      if (hands.length !== 14) return ['missing hand pieces'];
+      const controls = document.querySelectorAll('#board, #top-clock-display, #bottom-clock-display, #btn-game-options, .komadai-fixed-7grid > div');
+      return [...controls].filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight ||
+          !el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+      }).map(el => el.id || 'hand piece');
+    });
+    assert.deepEqual(clipped, [], label);
+    assert.deepEqual(await page.locator('#board').boundingBox(), board, label);
+  }
+  await page.tap('#bottom-komadai > div:last-child');
+  assert.equal(await page.evaluate(() => selectedPiece?.fromKomadai), true);
+  console.log('PASS fixed match layout, rotation and full hands', layout);
 }
 
 async function ready(page, n) {
