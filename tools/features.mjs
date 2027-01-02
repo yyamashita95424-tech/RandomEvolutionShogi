@@ -337,6 +337,15 @@ export async function testFeatures(guest, move, ready) {
   await ranked.click('#btn-game-options');
   assert.equal(await ranked.isVisible('#btn-ai-hint'),false);
   assert.equal(await ranked.isVisible('#ai-strength-select'),false);
+  await ranked.click('#btn-resign');
+  await ranked.click('#btn-confirm-yes');
+  await ranked.click('#btn-next-ranked');
+  await ranked.waitForSelector('#ranked-search-status');
+  assert.ok(await ranked.isDisabled('#btn-start-ranked'));
+  assert.equal(await ranked.evaluate(() => selectedTimeRule), 'fischer');
+  await ranked.click('#ranked-screen [onclick="returnToMenu()"]');
+  await ranked.waitForSelector('#menu-screen');
+  assert.ok(await ranked.evaluate(() => !isGameActive && rankedMatchFallbackTimer === null));
   await ranked.close();
   console.log('PASS ranked CPU fallback when no player is available');
 }
