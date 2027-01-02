@@ -1,3 +1,4 @@
+import { testButtons } from './buttons.mjs';
 import { testFeatures } from './features.mjs';
 import { testRules } from './rules.mjs';
 import { testCpuDecisions, testPracticeLadder } from './ai.mjs';
@@ -13,6 +14,8 @@ import tailwind from 'tailwindcss';
 const html = readFileSync('index.html', 'utf8');
 const peerJS = readFileSync('node_modules/peerjs/dist/peerjs.min.js', 'utf8');
 const { css } = await postcss([tailwind({
+  // The skill filter is rendered by compressed JS after the initial HTML loads.
+  safelist: ['sticky', 'top-0', 'z-10'],
   content: [{ raw: html.split('<script>')[0], extension: 'html' }]
 })]).process('@tailwind base; @tailwind utilities;', { from: undefined });
 
@@ -76,6 +79,7 @@ try {
     return page;
   }
   for (const layout of ['mobile', 'pc']) {
+    await testButtons(guest, layout);
     const page = await guest('Esc', layout);
     await page.click('#btn-mag-hero-cpu');
     await page.selectOption('#practice-side-select','sente');
